@@ -1,0 +1,32 @@
+# Publiceert elke wijziging op main voor Expo Go, zonder wachtrij bij Expo.
+name: Publiceren
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency: { group: publiceren, cancel-in-progress: true }
+jobs:
+  publiceren:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Controleer of EXPO_TOKEN is ingesteld
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Voeg eerst het geheim EXPO_TOKEN toe via Settings, Secrets and variables, Actions."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - name: Publiceren
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npx --yes eas-cli@latest update --channel preview --environment preview \
+            --message "$(git log -1 --pretty=%s)" --non-interactive
