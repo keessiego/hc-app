@@ -132,19 +132,19 @@ function VraagRij({ vraag, onPress, rechts, onder }) {
   );
 }
 
-// Antwoord met aantikbare verwijzingsletters.
-function Antwoord({ vraag, grootte, onRef }) {
+// Tekst met aantikbare verwijzingsletters.
+function MetRefs({ tekst, vraag, grootte, stijl, onRef, ...rest }) {
   const { c, staat } = useApp();
   return (
-    <Text style={{ fontFamily: LETTER, fontSize: grootte, lineHeight: Math.round(grootte * 1.58), color: c.inkt }}>
-      {vraag.antwoord.split(/(\{[a-z]\})/).map((stuk, i) => {
+    <Text {...rest} style={stijl}>
+      {tekst.split(/(\{[a-z]\})/).map((stuk, i) => {
         const m = stuk.match(/^\{([a-z])\}$/);
         if (!m) return stuk;
         if (!staat.verwijzingen) return null;
         return (
           <Text key={i} onPress={() => onRef(vraag, m[1])} accessibilityRole="link" suppressHighlighting
             style={{ fontSize: Math.round(grootte * 0.78), fontWeight: '700', color: c.messing }}>
-            {` ${m[1]} `}
+            {`\u2009${m[1]}\u2009`}
           </Text>
         );
       })}
@@ -406,6 +406,7 @@ function ZondagPagina({ zondag, breedte, doel, onRef, onZondag }) {
   return (
     <ScrollView ref={rol} style={{ width: breedte }} contentContainerStyle={[s.pagina, { paddingBottom: rand.bottom + 40 }]}>
       <Text style={{ color: c.stil, fontSize: 15 }}>{zondag.deel}</Text>
+      {zondag.kop && <Text accessibilityRole="header" style={{ color: c.inkt, fontSize: 17, fontWeight: '600', marginTop: 6 }}>{zondag.kop}</Text>}
       {zondag.vragen.map((v) => {
         const bewaard = staat.bewaard.includes(v.nr);
         return (
@@ -419,10 +420,10 @@ function ZondagPagina({ zondag, breedte, doel, onRef, onZondag }) {
               setTimeout(() => { if (rol.current) rol.current.scrollTo({ y: Math.max(0, y - 4), animated: false }); }, 60);
             }}>
             <Text style={{ color: c.messing, fontFamily: LETTER, fontSize: 17, fontWeight: '700' }}>Vraag {v.nr}</Text>
-            <Text accessibilityRole="header" style={{ fontFamily: LETTER, fontWeight: '700', fontSize: grootte + 3, lineHeight: Math.round((grootte + 3) * 1.35), color: c.inkt, marginTop: 4, marginBottom: 12 }}>
-              {v.vraag}
-            </Text>
-            <Antwoord vraag={v} grootte={grootte} onRef={onRef} />
+            <MetRefs tekst={v.vraagMetRefs} vraag={v} grootte={grootte} onRef={onRef} accessibilityRole="header"
+              stijl={{ fontFamily: LETTER, fontWeight: '700', fontSize: grootte + 3, lineHeight: Math.round((grootte + 3) * 1.35), color: c.inkt, marginTop: 4, marginBottom: 12 }} />
+            <MetRefs tekst={v.antwoord} vraag={v} grootte={grootte} onRef={onRef}
+              stijl={{ fontFamily: LETTER, fontSize: grootte, lineHeight: Math.round(grootte * 1.58), color: c.inkt }} />
             <View style={s.acties}>
               <Pressable onPress={() => oefen(v.nr)} accessibilityRole="button" accessibilityLabel={`Oefen vraag ${v.nr}`}
                 style={({ pressed }) => [s.oefenKnop, { backgroundColor: c.zacht, opacity: pressed ? 0.6 : 1 }]}>

@@ -8,16 +8,17 @@ import { SERIF, kleur, useApp } from '../../ios/app';
 import { bladerKnop } from '../../ios/bladerknop';
 import { SymboolKnop } from '../../ios/onderdelen';
 
-function Antwoord({ vraag, grootte, verwijzingen, onRef }) {
+// Tekst met aantikbare verwijzingsletters.
+function MetRefs({ tekst, grootte, stijl, verwijzingen, onRef, ...rest }) {
   return (
-    <Text style={{ fontFamily: SERIF, fontSize: grootte, lineHeight: Math.round(grootte * 1.55), color: kleur.inkt }}>
-      {vraag.antwoord.split(/(\{[a-z]\})/).map((stuk, i) => {
+    <Text {...rest} style={stijl}>
+      {tekst.split(/(\{[a-z]\})/).map((stuk, i) => {
         const m = stuk.match(/^\{([a-z])\}$/);
         if (!m) return stuk;
         if (!verwijzingen) return null;
         return (
           <Text key={i} onPress={() => onRef(m[1])} accessibilityRole="link" suppressHighlighting
-            style={{ fontSize: Math.round(grootte * 0.78), fontWeight: '700', color: kleur.messing }}>{` ${m[1]} `}</Text>
+            style={{ fontSize: Math.round(grootte * 0.78), fontWeight: '700', color: kleur.messing }}>{`\u2009${m[1]}\u2009`}</Text>
         );
       })}
     </Text>
@@ -30,9 +31,11 @@ function Pagina({ zondag, breedte, doel }) {
   const rol = useRef(null);
   const gesprongen = useRef(false);
   const grootte = GROOTTES[staat.grootte];
+  const toonRef = (nummer, letter) => router.push(`/verwijzingen?vraag=${nummer}&letter=${letter}`);
   return (
     <ScrollView ref={rol} style={{ width: breedte }} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.pagina}>
       <Text style={s.deel}>{zondag.deel}</Text>
+      {zondag.kop && <Text accessibilityRole="header" style={s.kop}>{zondag.kop}</Text>}
       {zondag.vragen.map((v, i) => {
         const bewaard = staat.bewaard.includes(v.nr);
         return (
@@ -44,9 +47,10 @@ function Pagina({ zondag, breedte, doel }) {
             if (i > 0) setTimeout(() => rol.current?.scrollTo({ y: Math.max(0, y - 110), animated: false }), 80);
           }}>
             <Text style={s.nummer}>Vraag {v.nr}</Text>
-            <Text accessibilityRole="header" style={[s.vraag, { fontSize: grootte + 3, lineHeight: Math.round((grootte + 3) * 1.3) }]}>{v.vraag}</Text>
-            <Antwoord vraag={v} grootte={grootte} verwijzingen={staat.verwijzingen}
-              onRef={(letter) => router.push(`/verwijzingen?vraag=${v.nr}&letter=${letter}`)} />
+            <MetRefs tekst={v.vraagMetRefs} grootte={grootte} verwijzingen={staat.verwijzingen} onRef={(l) => toonRef(v.nr, l)} accessibilityRole="header"
+              stijl={[s.vraag, { fontSize: grootte + 3, lineHeight: Math.round((grootte + 3) * 1.3) }]} />
+            <MetRefs tekst={v.antwoord} grootte={grootte} verwijzingen={staat.verwijzingen} onRef={(l) => toonRef(v.nr, l)}
+              stijl={{ fontFamily: SERIF, fontSize: grootte, lineHeight: Math.round(grootte * 1.55), color: kleur.inkt }} />
             <View style={s.acties}>
               <Pressable onPress={() => router.push(`/oefenen/${v.nr}`)} accessibilityRole="button" accessibilityLabel={`Oefen vraag ${v.nr}`}
                 style={({ pressed }) => [s.oefen, pressed && { opacity: 0.5 }]}>
@@ -126,6 +130,7 @@ const s = StyleSheet.create({
   lijst: { flex: 1, backgroundColor: kleur.vlak },
   pagina: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 40 },
   deel: { fontSize: 15, color: kleur.stil },
+  kop: { fontSize: 17, fontWeight: '600', color: kleur.inkt, marginTop: 6 },
   blok: { paddingTop: 24 },
   nummer: { fontSize: 15, fontWeight: '600', color: kleur.messing },
   vraag: { fontFamily: SERIF, fontWeight: '700', color: kleur.inkt, marginTop: 4, marginBottom: 12 },
