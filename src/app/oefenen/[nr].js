@@ -10,6 +10,11 @@ import { bladerKnop } from '../../ios/bladerknop';
 
 const STANDEN = ['Lezen', 'Gaten', 'Letters', 'Leeg'];
 
+// iOS onderbreekt een onderstreping bij letters die onder de regel uitsteken (g, j, p, q, y).
+// Vervang ze in het onzichtbare woord door letters die bijna even breed zijn.
+const VLAK = { g: 'a', j: 'i', p: 'n', q: 'n', y: 'v', J: 'I', Q: 'O' };
+const zonderStaart = (woord) => woord.replace(/[gjpqyJQ]/g, (l) => VLAK[l]);
+
 function OefenTekst({ tekst, stand, grootte }) {
   const [open, setOpen] = useState([]);
   let teller = 0;
@@ -23,7 +28,7 @@ function OefenTekst({ tekst, stand, grootte }) {
         const zicht = stand === 2 ? 1 : 0;
         return (
           <Text key={i} onPress={() => setOpen((o) => [...o, i])} suppressHighlighting>
-            {stuk.slice(0, zicht)}<Text style={s.verborgen}>{stuk.slice(zicht)}</Text>
+            {stuk.slice(0, zicht)}<Text style={s.verborgen}>{zonderStaart(stuk.slice(zicht))}</Text>
           </Text>
         );
       })}
@@ -49,7 +54,7 @@ export default function Oefenen() {
       <Stack.Toolbar>
         {bladerKnop({ symbool: 'chevron.left', label: 'Vorige vraag', uit: plek === 0, onPress: () => setPlek(plek - 1) })}
         <Stack.Toolbar.Spacer />
-        <Stack.Toolbar.Button variant={gekend ? 'plain' : 'prominent'} tintColor={kleur.tint} onPress={ken}>
+        <Stack.Toolbar.Button variant={gekend ? 'plain' : 'prominent'} tintColor={gekend ? kleur.tint : kleur.knop} onPress={ken}>
           {gekend ? 'Gekend ✓' : 'Ik ken dit antwoord'}
         </Stack.Toolbar.Button>
         <Stack.Toolbar.Spacer />
