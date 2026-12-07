@@ -26,7 +26,10 @@ jobs:
         if: always()
         with: { name: bundel, path: uit }
   simulator:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-26, macos-26-intel] }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     env:
       EXPO_NO_TELEMETRY: '1'
@@ -72,4 +75,4 @@ jobs:
           xcrun simctl io $ID screenshot uit/99-einde.png || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: iphone, path: uit }
+        with: { name: '${{ matrix.mac }}', path: uit }
