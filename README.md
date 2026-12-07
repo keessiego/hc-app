@@ -6,29 +6,21 @@ App voor iPhone en Android, gebouwd met Expo (SDK 58). Deze testversie bevat zon
 
 Elke wijziging op `main` wordt door Expo automatisch gepubliceerd (zie `.eas/workflows/expo-go.yml`). Open op expo.dev het project, kies Updates, open de nieuwste en scan de QR-code. `runtimeVersion` in `app.json` moet passen bij de SDK-versie van Expo Go.
 
-## Testen in Expo Snack
+Vanaf een computer met Node.js 22.13+ (22-reeks) of 24.3+ (24-reeks): `npm install` en daarna `npx expo start`.
 
-1. Open [snack.expo.dev](https://snack.expo.dev) en kies SDK 58.
-2. Vervang de inhoud van `App.js` door die uit deze repository.
-3. Voeg de pakketten toe waar Snack om vraagt en open de app via "My Device" in Expo Go.
+## Waar staat wat
 
-## Testen vanaf een computer
+| Map of bestand | Inhoud |
+| --- | --- |
+| `src/tekst.js` | Alle vragen, antwoorden en bijbelverwijzingen, voor beide versies |
+| `src/opslag.js` | Wat je bewaart, leert en instelt |
+| `src/app`, `src/ios` | iPhone-versie met onderdelen van iOS zelf (Liquid Glass vanaf iOS 26) |
+| `App.js` | Android-versie |
+| `.maestro/iphone.yaml` | Kliktest voor de iPhone-versie, te starten op GitHub via Actions, iPhone-test |
 
-Nodig: Node.js 22.13 of nieuwer (22-reeks), of 24.3 of nieuwer (24-reeks).
+## Tekst nakijken
 
-```
-npm install
-npx expo install --check
-npx expo start
-```
-
-Scan daarna de QR-code met je telefoon. Expo Go moet dezelfde SDK-versie ondersteunen.
-
-## Tekst aanpassen
-
-Alle vragen, antwoorden en bijbelverwijzingen staan bovenaan `App.js` in `ZONDAGEN`. Een letter tussen accolades, zoals `{a}`, verwijst naar de bijbeltekst met die letter in `refs`.
-
-De tekst en vooral de bijbelverwijzingen moeten nog worden nagekeken:
+Pas de tekst aan in `src/tekst.js`. Een letter tussen accolades, zoals `{a}`, verwijst naar de bijbeltekst met die letter in `refs`. De tekst en vooral de verwijzingen moeten nog worden nagekeken:
 
 - [ ] Zondag 1
 - [ ] Zondag 2

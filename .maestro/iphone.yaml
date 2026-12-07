@@ -1,0 +1,62 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil: { visible: "Verder lezen.*", timeout: 120000 }
+- waitForAnimationToEnd
+- takeScreenshot: 01-zondagen
+- tapOn: { text: "Verder lezen.*", point: "50%,82%" }
+- extendedWaitUntil: { visible: "Bewaar vraag 1", timeout: 20000 }
+- takeScreenshot: 02-lezen
+- tapOn: "Bewaar vraag 1"
+- assertVisible: "Vraag 1 niet meer bewaren"
+- tapOn: "Volgende zondag|Forward"
+- extendedWaitUntil: { visible: "Waaruit kent gij uw ellende.*", timeout: 15000 }
+- takeScreenshot: 03-zondag2
+- swipe: { start: "85%,50%", end: "15%,50%" }
+- extendedWaitUntil: { visible: "Heeft dan God den mens.*", timeout: 15000 }
+- tapOn: "Kies zondag"
+- extendedWaitUntil: { visible: "Zondag 52|Zondag 30", timeout: 15000 }
+- waitForAnimationToEnd
+- takeScreenshot: 04-kies
+- tapOn: { text: "Zondag 1" }
+- extendedWaitUntil: { visible: "Wat is uw enige troost.*", timeout: 15000 }
+- waitForAnimationToEnd
+- tapOn: "Weergave aanpassen"
+- extendedWaitUntil: { visible: "Bijbelverwijzingen tonen", timeout: 15000 }
+- tapOn: "Donker"
+- waitForAnimationToEnd
+- takeScreenshot: 05-weergave-donker
+- tapOn: "Licht"
+- tapOn: "Sluiten"
+- extendedWaitUntil: { notVisible: "Bijbelverwijzingen tonen", timeout: 15000 }
+- tapOn: "Oefen vraag 1"
+- extendedWaitUntil: { visible: "Ik ken dit antwoord", timeout: 15000 }
+- waitForAnimationToEnd
+- takeScreenshot: 06-oefenen
+- tapOn: "Letters"
+- tapOn: "Ik ken dit antwoord"
+- extendedWaitUntil: { visible: "Gekend.*", timeout: 15000 }
+- tapOn: "Volgende vraag|Forward"
+- extendedWaitUntil: { visible: "Hoeveel stukken.*", timeout: 15000 }
+- swipe: { start: "1%,50%", end: "90%,50%" }
+- extendedWaitUntil: { visible: "Kies zondag", timeout: 15000 }
+- waitForAnimationToEnd
+- swipe: { start: "1%,50%", end: "90%,50%" }
+- extendedWaitUntil: { visible: "Verder lezen.*", timeout: 15000 }
+- waitForAnimationToEnd
+- tapOn: "Leren"
+- extendedWaitUntil: { visible: "1 van 8 antwoorden gekend", timeout: 15000 }
+- takeScreenshot: 07-leren
+- tapOn: "Bewaard"
+- extendedWaitUntil: { visible: "Vraag 1 niet meer bewaren", timeout: 15000 }
+- takeScreenshot: 08-bewaard
+- tapOn: "Zoeken|Search"
+- waitForAnimationToEnd
+- takeScreenshot: 09-zoeken
+- tapOn: { text: "Woord, vraag of bijbeltekst", optional: true }
+- inputText: "wedergeboren"
+- extendedWaitUntil: { visible: "1 vraag met.*", timeout: 15000 }
+- takeScreenshot: 10-gevonden
+- tapOn: ".*Maar zijn wij alzo verdorven.*"
+- extendedWaitUntil: { visible: "Oefen vraag 8", timeout: 15000 }
+- waitForAnimationToEnd
+- takeScreenshot: 11-sprong
