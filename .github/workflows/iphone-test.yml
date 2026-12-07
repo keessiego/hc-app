@@ -19,19 +19,14 @@ jobs:
         run: |
           mkdir -p uit
           npm install --no-audit --no-fund
-          npx expo install expo-router react-native-screens expo-linking expo-constants expo-symbols expo-glass-effect expo-haptics @react-native-segmented-control/segmented-control @react-native-community/slider
-          npx expo install --fix
-          cp package.json package-lock.json app.json uit/; cat package.json app.json
+          npx expo install --check
       - name: Bundelen voor iPhone en Android
         run: npx expo export --platform ios --platform android 2>&1 | tee uit/export.log; exit ${PIPESTATUS[0]}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: bundel, path: uit }
   simulator:
-    strategy:
-      fail-fast: false
-      matrix: { mac: [macos-26, macos-26-intel] }
-    runs-on: ${{ matrix.mac }}
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       EXPO_NO_TELEMETRY: '1'
@@ -45,9 +40,7 @@ jobs:
         run: |
           mkdir -p uit
           npm install --no-audit --no-fund
-          npx expo install expo-router react-native-screens expo-linking expo-constants expo-symbols expo-glass-effect expo-haptics @react-native-segmented-control/segmented-control @react-native-community/slider
-          npx expo install --fix
-          cp package.json package-lock.json app.json uit/; cat package.json app.json
+          npx expo install --check
       - name: Simulator starten
         run: |
           xcrun simctl list runtimes; xcrun simctl list devices available | tee uit/toestellen.txt
@@ -59,6 +52,8 @@ jobs:
           xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b
       - name: App openen in Expo Go
         run: |
+          # De testmachine is niet ingelogd bij Expo; haal de koppeling uit deze kopie.
+          jq 'del(.expo.owner, .expo.updates, .expo.runtimeVersion, .expo.extra)' app.json > t.json && mv t.json app.json
           (CI=1 npx expo start --ios --localhost > uit/metro.log 2>&1 &)
           for i in $(seq 1 60); do xcrun simctl listapps $ID | grep -q host.exp.Exponent && break; sleep 5; done
           xcrun simctl listapps $ID | grep -A3 -i 'exp.Exponent' || echo 'EXPO GO ONTBREEKT'
@@ -72,8 +67,9 @@ jobs:
       - name: Laatste beeld
         if: always()
         run: |
-          cat uit/metro.log | tail -60
+          tail -60 uit/metro.log
+          ~/.maestro/bin/maestro --device $ID hierarchy 2>/dev/null | grep -E '"(accessibilityText|text|title|value)" : "[^"]+"' | head -80 || true
           xcrun simctl io $ID screenshot uit/99-einde.png || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: '${{ matrix.mac }}', path: uit }
+        with: { name: iphone, path: uit }
