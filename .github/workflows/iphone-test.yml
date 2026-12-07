@@ -16,7 +16,7 @@ jobs:
       - name: Pakketten
         run: |
           mkdir -p uit
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npx expo install --check
       - name: Bundelen voor iPhone en Android
         run: npx expo export --platform ios --platform android 2>&1 | tee uit/export.log; exit ${PIPESTATUS[0]}
@@ -40,7 +40,7 @@ jobs:
       - name: Pakketten
         run: |
           mkdir -p uit
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npx expo install --check
       - name: Simulator starten
         run: |
