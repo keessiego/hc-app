@@ -7,8 +7,30 @@ on:
 permissions:
   contents: read
 jobs:
+  bundel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Pakketten
+        run: |
+          mkdir -p uit
+          npm install --no-audit --no-fund
+          npx expo install expo-router react-native-screens expo-linking expo-constants expo-symbols expo-glass-effect expo-haptics @react-native-segmented-control/segmented-control @react-native-community/slider
+          npx expo install --fix
+          cp package.json package-lock.json app.json uit/
+      - name: Bundelen voor iPhone en Android
+        run: npx expo export --platform ios --platform android 2>&1 | tee uit/export.log; exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: bundel, path: uit }
   simulator:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-26, macos-26-intel] }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     env:
       EXPO_NO_TELEMETRY: '1'
@@ -24,8 +46,6 @@ jobs:
           npx expo install expo-router react-native-screens expo-linking expo-constants expo-symbols expo-glass-effect expo-haptics @react-native-segmented-control/segmented-control @react-native-community/slider
           npx expo install --fix
           cp package.json package-lock.json app.json uit/
-      - name: Bundelen voor iPhone en Android
-        run: npx expo export --platform ios --platform android 2>&1 | tee uit/export.log; exit ${PIPESTATUS[0]}
       - name: Simulator starten
         run: |
           xcrun simctl list runtimes; xcrun simctl list devices available | tee uit/toestellen.txt
@@ -50,4 +70,4 @@ jobs:
         run: xcrun simctl io $ID screenshot uit/99-einde.png || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: uit, path: uit }
+        with: { name: '${{ matrix.mac }}', path: uit }
