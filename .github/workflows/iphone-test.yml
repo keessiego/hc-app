@@ -1,0 +1,53 @@
+# Opent de app in Expo Go op een iPhone-simulator en maakt schermafbeeldingen.
+name: iPhone-test
+on:
+  push:
+    branches: ['ios-ontwerp']
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Pakketten
+        run: |
+          mkdir -p uit
+          npm install --no-audit --no-fund
+          npx expo install expo-router react-native-screens expo-linking expo-constants expo-symbols expo-glass-effect expo-haptics @react-native-segmented-control/segmented-control @react-native-community/slider
+          npx expo install --fix
+          cp package.json package-lock.json app.json uit/
+      - name: Bundelen voor iPhone en Android
+        run: npx expo export --platform ios --platform android 2>&1 | tee uit/export.log; exit ${PIPESTATUS[0]}
+      - name: Simulator starten
+        run: |
+          xcrun simctl list runtimes; xcrun simctl list devices available | tee uit/toestellen.txt
+          ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys,re
+          d=json.load(sys.stdin)['devices']; k=max((r for r in d if 'iOS' in r and any('iPhone' in x['name'] for x in d[r])),key=lambda r:[int(n) for n in re.findall(r'\d+',r)])
+          p=[x for x in d[k] if 'iPhone' in x['name']]; print(next((x for x in p if x['name'] in ('iPhone 17','iPhone 16e')),p[0])['udid'])")
+          echo "ID=$ID" >> $GITHUB_ENV
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b
+      - name: App openen in Expo Go
+        run: |
+          (CI=1 npx expo start --ios --localhost > uit/metro.log 2>&1 &)
+          for i in $(seq 1 60); do xcrun simctl listapps $ID | grep -q host.exp.Exponent && break; sleep 5; done
+          sleep 60
+          xcrun simctl io $ID screenshot uit/00-start.png
+      - name: Doorklikken
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          cd uit && ~/.maestro/bin/maestro --device $ID test ../.maestro/iphone.yaml --debug-output debug 2>&1 | tee maestro.log; exit ${PIPESTATUS[0]}
+      - name: Laatste beeld
+        if: always()
+        run: xcrun simctl io $ID screenshot uit/99-einde.png || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: uit, path: uit }

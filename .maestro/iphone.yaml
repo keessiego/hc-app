@@ -1,0 +1,35 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil: { visible: "Verder lezen.*", timeout: 120000 }
+- takeScreenshot: 01-zondagen
+- tapOn: "Verder lezen.*"
+- waitForAnimationToEnd
+- takeScreenshot: 02-lezen
+- tapOn: "Bewaar vraag 1"
+- swipe: { start: "50%,70%", end: "50%,40%" }
+- waitForAnimationToEnd
+- takeScreenshot: 03-gescrold
+- tapOn: "Volgende zondag"
+- waitForAnimationToEnd
+- assertVisible: "Waaruit kent gij uw ellende.*"
+- takeScreenshot: 04-zondag2
+- swipe: { start: "85%,50%", end: "15%,50%" }
+- waitForAnimationToEnd
+- assertVisible: "Heeft dan God den mens.*"
+- tapOn: "Kies een zondag"
+- waitForAnimationToEnd
+- takeScreenshot: 05-kies
+- tapOn: { text: "Zondag 1", index: 0 }
+- waitForAnimationToEnd
+- assertVisible: "Wat is uw enige troost.*"
+- tapOn: "Weergave aanpassen"
+- waitForAnimationToEnd
+- takeScreenshot: 06-weergave
+- tapOn: "Sluiten"
+- waitForAnimationToEnd
+- tapOn: "Oefen vraag 1"
+- waitForAnimationToEnd
+- takeScreenshot: 07-oefenen
+- tapOn: "Ik ken dit antwoord"
+- waitForAnimationToEnd
+- takeScreenshot: 08-gekend
