@@ -21,6 +21,6 @@ Vanaf een computer met Node.js 22.13+ (22-reeks) of 24.3+ (24-reeks): `npm insta
 
 ## Tekst
 
-De tekst staat in `src/zondagen.js` en is automatisch overgenomen van bijbel-statenvertaling.com, via [StatenBijbel](https://github.com/Willgo97/StatenBijbel). Met de hand aangevuld: de tien geboden bij vraag 92, Gen. 3 bij vraag 7a en Jes. 53 bij vraag 19c.
+De tekst staat in `src/zondagen.js` en is automatisch overgenomen uit GBS Bijbel Online (bijbel-statenvertaling.com), via [StatenBijbel](https://github.com/Willgo97/StatenBijbel). De oorspronkelijke tekst is rechtenvrij, maar de GBS vermeldt copyright bij haar uitgaven. Vraag de GBS om toestemming voordat de app in de App Store of Play Store komt. Met de hand aangevuld: de tien geboden bij vraag 92, Gen. 3 bij vraag 7a en Jes. 53 bij vraag 19c.
 
 Een letter tussen accolades, zoals `{a}`, verwijst naar de bijbelteksten met die letter in `refs`.

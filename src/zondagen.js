@@ -1,6 +1,6 @@
 // Alle 52 zondagen met de klassieke tekst van de Heidelbergse Catechismus.
 // {a} verwijst naar de bijbelteksten met die letter in `refs`; \n begint een nieuwe regel.
-// Bron: bijbel-statenvertaling.com, via github.com/Willgo97/StatenBijbel.
+// Bron: GBS Bijbel Online (bijbel-statenvertaling.com), via github.com/Willgo97/StatenBijbel.
 // De tien geboden bij vraag 92 ontbraken daar en zijn aangevuld uit Exodus 20.
 // Ook aangevuld: Gen. 3 (vraag 7a) en Jes. 53 (vraag 19c).
 

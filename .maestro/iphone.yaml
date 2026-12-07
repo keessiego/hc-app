@@ -44,6 +44,14 @@ appId: host.exp.Exponent
 - swipe: { start: "1%,50%", end: "90%,50%" }
 - extendedWaitUntil: { visible: "Zondag 3", timeout: 15000 }
 - waitForAnimationToEnd
+- scrollUntilVisible: { element: "Zondag 52", direction: DOWN, timeout: 60000 }
+- tapOn: "Zondag 52"
+- extendedWaitUntil: { visible: "Wat beduidt het woordeken.*|Oefen vraag 127", timeout: 20000 }
+- takeScreenshot: 12-zondag52
+- swipe: { start: "1%,50%", end: "90%,50%" }
+- extendedWaitUntil: { visible: "Zondag 51", timeout: 15000 }
+- waitForAnimationToEnd
+- swipe: { start: "50%,30%", end: "50%,75%" }
 - tapOn: "Leren"
 - extendedWaitUntil: { visible: "1 van 129 antwoorden gekend", timeout: 15000 }
 - takeScreenshot: 07-leren
@@ -61,11 +69,3 @@ appId: host.exp.Exponent
 - extendedWaitUntil: { visible: "Oefen vraag 8", timeout: 15000 }
 - waitForAnimationToEnd
 - takeScreenshot: 11-sprong
-- swipe: { start: "1%,50%", end: "90%,50%" }
-- waitForAnimationToEnd
-- tapOn: "Zondagen"
-- extendedWaitUntil: { visible: "Zondag 1", timeout: 15000 }
-- scrollUntilVisible: { element: "Zondag 52", direction: DOWN, timeout: 60000 }
-- tapOn: "Zondag 52"
-- extendedWaitUntil: { visible: "Oefen vraag 127", timeout: 20000 }
-- takeScreenshot: 12-zondag52
