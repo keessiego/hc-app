@@ -1,9 +1,10 @@
 appId: host.exp.Exponent
 ---
 - extendedWaitUntil: { visible: "Verder lezen.*", timeout: 120000 }
-- takeScreenshot: 01-zondagen
-- tapOn: "Verder lezen.*"
 - waitForAnimationToEnd
+- takeScreenshot: 01-zondagen
+- tapOn: { text: "Verder lezen.*", point: "50%,82%" }
+- extendedWaitUntil: { visible: "Bewaar vraag 1", timeout: 20000 }
 - takeScreenshot: 02-lezen
 - tapOn: "Bewaar vraag 1"
 - assertVisible: "Vraag 1 niet meer bewaren"
@@ -55,7 +56,7 @@ appId: host.exp.Exponent
 - inputText: "wedergeboren"
 - extendedWaitUntil: { visible: "1 vraag met.*", timeout: 15000 }
 - takeScreenshot: 10-gevonden
-- tapOn: "Maar zijn wij alzo verdorven.*"
+- tapOn: ".*Maar zijn wij alzo verdorven.*"
 - extendedWaitUntil: { visible: "Oefen vraag 8", timeout: 15000 }
 - waitForAnimationToEnd
 - takeScreenshot: 11-sprong

@@ -32,10 +32,11 @@ export default function Zondagen() {
       <WeergaveKnop />
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.inhoud}>
         <Pressable onPress={() => lees(huidig.nr)} accessibilityRole="button"
-          accessibilityLabel={`Verder lezen, zondag ${huidig.nr}, ${vraagBereik(huidig)}`} style={s.bord}>
+          accessibilityLabel={`Verder lezen, zondag ${huidig.nr}, ${vraagBereik(huidig)}`}
+          style={({ pressed }) => [s.bord, { transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
           <Regel naam="Zondag" nummers={[huidig.nr]} />
           <Regel naam="Vraag" nummers={huidig.vragen.map((v) => v.nr)} />
-          <GlassView isInteractive glassEffectStyle="clear" colorScheme="dark" style={[s.verder, !GLAS && s.verderVlak]}>
+          <GlassView pointerEvents="none" glassEffectStyle="clear" colorScheme="dark" style={[s.verder, !GLAS && s.verderVlak]}>
             <Text style={s.verderTekst}>Verder lezen</Text>
             <Symbool naam="arrow.right" maat={17} tint="#FFFFFF" dikte="semibold" />
           </GlassView>
