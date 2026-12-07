@@ -6,6 +6,7 @@ on:
   workflow_dispatch: {}
 permissions:
   contents: read
+concurrency: { group: iphone-test, cancel-in-progress: true }
 jobs:
   bundel:
     runs-on: ubuntu-latest
