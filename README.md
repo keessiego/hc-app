@@ -4,7 +4,7 @@ App voor iPhone en Android, gebouwd met Expo (SDK 58). Deze testversie bevat zon
 
 ## Testen in Expo Go
 
-Elke wijziging op `main` wordt door Expo automatisch gepubliceerd (zie `.eas/workflows/expo-go.yml`). Open op expo.dev het project, kies Updates, open de nieuwste en scan de QR-code. `runtimeVersion` in `app.json` moet passen bij de SDK-versie van Expo Go.
+Elke wijziging op `main` wordt automatisch gepubliceerd via GitHub (zie `.github/workflows/publiceren.yml`). Daarvoor moet het geheim `EXPO_TOKEN` in de instellingen van deze repository staan. Open op expo.dev het project, kies Updates, open de nieuwste en scan de QR-code. `runtimeVersion` in `app.json` moet passen bij de SDK-versie van Expo Go.
 
 Vanaf een computer met Node.js 22.13+ (22-reeks) of 24.3+ (24-reeks): `npm install` en daarna `npx expo start`.
 

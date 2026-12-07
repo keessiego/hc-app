@@ -1,9 +1,8 @@
-# Zet elke wijziging op main klaar om in Expo Go te openen.
+# Reserve: publiceren via Expo zelf, met de hand te starten. Kan lang in de wachtrij staan.
+# Normaal gaat het via .github/workflows/publiceren.yml.
 name: Klaarzetten voor Expo Go
 
 on:
-  push:
-    branches: ['main']
   workflow_dispatch: {}
 
 # Alleen de nieuwste wijziging telt: een nieuwe publicatie stopt de vorige.
