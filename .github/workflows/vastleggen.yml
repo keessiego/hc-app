@@ -1,0 +1,29 @@
+# Tijdelijk: maakt package-lock.json, zodat Expo niet elke keer alle versies opnieuw hoeft uit te zoeken.
+name: Pakketten vastleggen
+on:
+  push:
+    branches: ['vaste-pakketten']
+permissions:
+  contents: write
+jobs:
+  vastleggen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          [ -f package-lock.json ] || npm install --package-lock-only --no-audit --no-fund
+          time npm ci --no-audit --no-fund
+          npx expo install --check
+          ls -d node_modules/@expo/cli node_modules/expo/node_modules/@expo/cli 2>/dev/null || true
+          time npx expo export --platform ios --platform android --dump-sourcemap
+          rm -rf dist
+      - run: |
+          git add package-lock.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Leg pakketversies vast in package-lock.json"
+          git push
