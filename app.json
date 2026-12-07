@@ -2,9 +2,18 @@
   "expo": {
     "name": "Catechismus",
     "slug": "hc-app",
+    "owner": "lourenskerkhoffs-team",
     "version": "0.1.0",
+    "platforms": ["ios", "android"],
     "orientation": "default",
     "userInterfaceStyle": "automatic",
-    "ios": { "supportsTablet": true }
+    "runtimeVersion": "exposdk:58.0.0",
+    "updates": { "url": "https://u.expo.dev/b2aab247-ad05-4cb8-89b9-210088d202ca" },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "nl.lourenskerkhoff.catechismus"
+    },
+    "android": { "package": "nl.lourenskerkhoff.catechismus" },
+    "extra": { "eas": { "projectId": "b2aab247-ad05-4cb8-89b9-210088d202ca" } }
   }
 }

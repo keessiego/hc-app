@@ -1,0 +1,18 @@
+# Zet elke wijziging op main klaar om in Expo Go te openen.
+name: Klaarzetten voor Expo Go
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch: {}
+
+jobs:
+  publiceren:
+    name: Update publiceren
+    type: update
+    environment: preview
+    env:
+      # Er is nog geen package-lock.json; haal dit weg zodra die er is.
+      EAS_NO_FROZEN_LOCKFILE: '1'
+    params:
+      channel: preview

@@ -2,6 +2,10 @@
 
 App voor iPhone en Android, gebouwd met Expo (SDK 58). Deze testversie bevat zondag 1, 2 en 3 in de klassieke tekst.
 
+## Testen in Expo Go
+
+Elke wijziging op `main` wordt door Expo automatisch gepubliceerd (zie `.eas/workflows/expo-go.yml`). Open op expo.dev het project, kies Updates, open de nieuwste en scan de QR-code. `runtimeVersion` in `app.json` moet passen bij de SDK-versie van Expo Go.
+
 ## Testen in Expo Snack
 
 1. Open [snack.expo.dev](https://snack.expo.dev) en kies SDK 58.
