@@ -6,13 +6,15 @@ on:
     branches: ['main']
   workflow_dispatch: {}
 
+# Alleen de nieuwste wijziging telt: een nieuwe publicatie stopt de vorige.
+concurrency:
+  group: ${{ workflow.filename }}-${{ github.ref }}
+  cancel_in_progress: true
+
 jobs:
   publiceren:
     name: Update publiceren
     type: update
     environment: preview
-    env:
-      # Er is nog geen package-lock.json; haal dit weg zodra die er is.
-      EAS_NO_FROZEN_LOCKFILE: '1'
     params:
       channel: preview

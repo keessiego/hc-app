@@ -5,7 +5,6 @@
       "distribution": "internal",
       "channel": "preview",
       "environment": "preview",
-      "env": { "EAS_NO_FROZEN_LOCKFILE": "1" },
       "android": { "image": "latest" },
       "ios": { "image": "latest" }
     },
@@ -13,7 +12,6 @@
       "autoIncrement": true,
       "channel": "production",
       "environment": "production",
-      "env": { "EAS_NO_FROZEN_LOCKFILE": "1" },
       "android": { "image": "latest" },
       "ios": { "image": "latest" }
     }
