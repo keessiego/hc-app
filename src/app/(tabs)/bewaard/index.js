@@ -21,7 +21,7 @@ export default function Bewaard() {
               {lijst.map((v) => (
                 <Rij key={v.nr} links={v.nr} serif pijl={false} titel={v.vraag} onder={`Zondag ${v.zondag}`}
                   onPress={() => router.push(`/zondag/${v.zondag}?vraag=${v.nr}`)}
-                  rechts={<SymboolKnop naam="bookmark.fill" gekozen tint={kleur.messing} label={`Vraag ${v.nr} niet meer bewaren`} onPress={() => wissel('bewaard', v.nr)} />} />
+                  actie={<SymboolKnop naam="bookmark.fill" gekozen tint={kleur.messing} label={`Vraag ${v.nr} niet meer bewaren`} onPress={() => wissel('bewaard', v.nr)} />} />
               ))}
             </Groep>
           )}

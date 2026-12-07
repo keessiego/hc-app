@@ -35,9 +35,10 @@ export function Groep({ titel, voet, children, inspring = 20 }) {
   );
 }
 
-export function Rij({ onPress, links, titel, onder, rechts, serif, pijl = true }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [s.rij, pressed && { backgroundColor: kleur.druk }]}>
+// `actie` is een eigen knop naast de rij, zodat VoiceOver hem los kan bedienen.
+export function Rij({ onPress, links, titel, onder, rechts, actie, serif, pijl = true }) {
+  const rij = (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [s.rij, actie && s.vul, pressed && { backgroundColor: kleur.druk }]}>
       {links != null && <Text maxFontSizeMultiplier={1.4} style={s.rijNummer}>{links}</Text>}
       <View style={s.vul}>
         <Text style={[s.rijTitel, serif && s.rijSerif]}>{titel}</Text>
@@ -47,6 +48,7 @@ export function Rij({ onPress, links, titel, onder, rechts, serif, pijl = true }
       {pijl && <Symbool naam="chevron.right" maat={13} tint={kleur.vaag} dikte="semibold" />}
     </Pressable>
   );
+  return actie ? <View style={s.metActie}>{rij}{actie}</View> : rij;
 }
 
 export function Leeg({ symbool, titel, tekst }) {
@@ -69,6 +71,7 @@ const s = StyleSheet.create({
   groepVoet: { fontSize: 13, lineHeight: 18, color: kleur.stil, paddingHorizontal: 20, paddingTop: 8 },
   scheiding: { height: StyleSheet.hairlineWidth, backgroundColor: kleur.lijn, marginRight: 20 },
   rij: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingVertical: 13, paddingHorizontal: 20 },
+  metActie: { flexDirection: 'row', alignItems: 'center', paddingRight: 8 },
   rijNummer: { minWidth: 26, fontSize: 20, fontFamily: SERIF, fontWeight: '600', color: kleur.messing, alignSelf: 'flex-start' },
   rijTitel: { fontSize: 17, lineHeight: 23, color: kleur.inkt },
   rijSerif: { fontFamily: SERIF },
