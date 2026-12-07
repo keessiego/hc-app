@@ -488,9 +488,6 @@ const STANDEN = [['lezen', 'Lezen'], ['gaten', 'Gaten'], ['letters', 'Letters'],
 function OefenTekst({ tekst, stand, grootte }) {
   const { c } = useApp();
   const [open, setOpen] = useState([]);
-  const verborgen = Platform.OS === 'android'
-    ? { color: 'transparent', backgroundColor: c.lijn }
-    : { color: 'transparent', textDecorationLine: 'underline', textDecorationColor: c.stil };
   let teller = 0;
   return (
     <Text style={{ fontFamily: LETTER, fontSize: grootte, lineHeight: Math.round(grootte * 1.7), color: c.inkt }}>
@@ -500,9 +497,10 @@ function OefenTekst({ tekst, stand, grootte }) {
         const weg = stand !== 'lezen' && !open.includes(i) && (stand !== 'gaten' || teller % 3 === 0);
         if (!weg) return <Text key={i} style={open.includes(i) ? { color: c.messing } : null}>{stuk}</Text>;
         const zicht = stand === 'letters' ? 1 : 0;
+        // Streepjes in plaats van doorzichtige tekst: Android toont doorzichtige geneste tekst gewoon.
         return (
           <Text key={i} onPress={() => setOpen((o) => [...o, i])} suppressHighlighting>
-            {stuk.slice(0, zicht)}<Text style={verborgen}>{stuk.slice(zicht)}</Text>
+            {stuk.slice(0, zicht)}<Text style={{ color: c.stil }}>{'_'.repeat(stuk.length - zicht)}</Text>
           </Text>
         );
       })}
