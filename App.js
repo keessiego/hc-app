@@ -7,23 +7,22 @@ import {
   useColorScheme, useWindowDimensions,
 } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import Constants from 'expo-constants';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { GROOTTES, useOpslag } from './src/opslag';
-import { DELEN, TOTAAL_ZONDAGEN, VRAGEN, ZONDAGEN, deelTekst, plat, vraagBereik, zoek, zonderRefs } from './src/tekst';
+import { DELEN, TOTAAL_ZONDAGEN, VRAGEN, ZONDAGEN, deelTekst, isErAl, plat, zoek, zonderRefs } from './src/tekst';
 
 /* ------------------------------------------------------------------ */
-/* 1. Vormgeving: witkalk, bordgroen en messing, naar het psalmbord    */
+/* 1. Vormgeving: witkalk, groen en messing                             */
 /* ------------------------------------------------------------------ */
 
 const LICHT = {
   donker: false, vlak: '#FFFFFF', zacht: '#EDF1EF', lijn: '#D5DDD9', inkt: '#14201D', stil: '#56655F',
   accent: '#1F4A40', opAccent: '#FFFFFF', messing: '#7D5A10', markeer: '#F4E3B0',
-  bord: '#1C3A33', bordRand: '#122822', rail: '#2E5047', bordTekst: '#EAF1EE', plaat: '#F7F8F4', plaatInkt: '#14201D',
 };
 const DONKER = {
   donker: true, vlak: '#0E1614', zacht: '#1A2522', lijn: '#2B3935', inkt: '#E8EEEB', stil: '#9DADA7',
   accent: '#A9D3C6', opAccent: '#0E1F1A', messing: '#DDB765', markeer: '#57471B',
-  bord: '#18322C', bordRand: '#27473F', rail: '#2A4B42', bordTekst: '#EAF1EE', plaat: '#E9ECE5', plaatInkt: '#14201D',
 };
 const LETTER = Platform.select({ ios: 'Iowan Old Style', android: 'serif', default: 'Iowan Old Style, Palatino, Georgia, serif' });
 
@@ -248,62 +247,37 @@ function LaagKop({ terug, midden, rechts }) {
 /* 3. Schermen                                                         */
 /* ------------------------------------------------------------------ */
 
-function Plaatjes({ nummers }) {
+// Alle zondagen als cijfer, per deel van de catechismus.
+function Raster({ huidig, kies }) {
   const { c } = useApp();
-  return (
-    <View style={s.plaatjes}>
-      {nummers.map((n) => (
-        <View key={n} style={[s.plaat, { backgroundColor: c.plaat }]}>
-          <Text allowFontScaling={false} style={[s.plaatTekst, { color: c.plaatInkt }]}>{n}</Text>
-        </View>
-      ))}
+  return DELEN.map((d) => (
+    <View key={d.titel}>
+      <Text accessibilityRole="header" style={[s.rasterKop, { color: c.stil }]}>{d.titel}</Text>
+      <View style={s.raster}>
+        {d.nummers.map((nr) => {
+          const er = isErAl(nr);
+          const aan = nr === huidig;
+          return (
+            <View key={nr} style={s.rasterVak}>
+              <Pressable disabled={!er} onPress={() => kies(nr)} accessibilityRole="button" accessibilityLabel={`Zondag ${nr}`}
+                accessibilityState={{ disabled: !er, selected: aan }}
+                style={({ pressed }) => [s.rasterKnop, { backgroundColor: aan ? c.accent : er ? c.zacht : 'transparent', opacity: pressed ? 0.6 : er ? 1 : 0.4 }]}>
+                <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: LETTER, fontSize: 22, fontWeight: er ? '700' : '400', color: aan ? c.opAccent : c.inkt }}>{nr}</Text>
+              </Pressable>
+            </View>
+          );
+        })}
+      </View>
     </View>
-  );
-}
-
-function Psalmbord({ zondag, onPress }) {
-  const { c } = useApp();
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Verder lezen, zondag ${zondag.nr}, ${vraagBereik(zondag)}`}
-      style={({ pressed }) => [s.bord, { backgroundColor: c.bord, borderColor: c.bordRand, transform: [{ scale: pressed ? 0.985 : 1 }] }]}>
-      <View style={[s.rail, { borderBottomColor: c.rail }]}>
-        <Text maxFontSizeMultiplier={1.2} style={[s.railTekst, { color: c.bordTekst }]}>Zondag</Text>
-        <Plaatjes nummers={[zondag.nr]} />
-      </View>
-      <View style={[s.rail, { borderBottomColor: c.rail }]}>
-        <Text maxFontSizeMultiplier={1.2} style={[s.railTekst, { color: c.bordTekst }]}>Vraag</Text>
-        <Plaatjes nummers={zondag.vragen.map((v) => v.nr)} />
-      </View>
-      <View style={s.bordOnder}>
-        <Text style={{ color: c.bordTekst, fontSize: 17, fontWeight: '600' }}>Verder lezen</Text>
-        <Icoon naam="verder" kleur={c.bordTekst} maat={20} />
-      </View>
-    </Pressable>
-  );
+  ));
 }
 
 function ZondagenScherm() {
-  const { c, staat, lees } = useApp();
-  const huidig = ZONDAGEN.find((z) => z.nr === staat.laatst) || ZONDAGEN[0];
+  const { c, lees } = useApp();
   return (
     <ScrollView contentContainerStyle={s.inhoud}>
       <GroteKop titel="Heidelbergse Catechismus" />
-      <View style={s.marge}><Psalmbord zondag={huidig} onPress={() => lees(huidig.nr)} /></View>
-      {DELEN.map((d) => (
-        <View key={d.titel}>
-          <Text accessibilityRole="header" style={[s.sectie, { color: c.stil }]}>{d.titel}</Text>
-          {d.zondagen.map((z) => (
-            <Pressable key={z.nr} onPress={() => lees(z.nr)} accessibilityRole="button"
-              style={({ pressed }) => [s.rij, { borderBottomColor: c.lijn, backgroundColor: pressed ? c.zacht : 'transparent' }]}>
-              <View style={s.vul}>
-                <Text style={[s.zondagTitel, { color: c.inkt }]}>Zondag {z.nr}</Text>
-                <Text numberOfLines={2} style={[s.onderregel, { color: c.stil }]}>{z.vragen[0].vraag}</Text>
-              </View>
-              <Text style={{ color: c.stil, fontSize: 15 }}>{vraagBereik(z)}</Text>
-            </Pressable>
-          ))}
-        </View>
-      ))}
+      <View style={s.marge}><Raster kies={lees} /></View>
       {ZONDAGEN.length < TOTAAL_ZONDAGEN && (
         <Text style={[s.voetnoot, { color: c.stil }]}>Dit is een testversie. Zondag {ZONDAGEN.length + 1} t/m {TOTAAL_ZONDAGEN} volgen later.</Text>
       )}
@@ -468,7 +442,7 @@ function ZondagPagina({ zondag, breedte, doel, onRef, onZondag }) {
 }
 
 function LeesScherm({ zondag, vraag, terug }) {
-  const { c, wijzig, openRef, openSprong } = useApp();
+  const { c, openRef, openSprong } = useApp();
   const { width } = useWindowDimensions();
   const start = Math.max(0, ZONDAGEN.findIndex((z) => z.nr === zondag));
   const [plek, setPlek] = useState(start);
@@ -478,9 +452,7 @@ function LeesScherm({ zondag, vraag, terug }) {
     const n = Math.min(ZONDAGEN.length - 1, Math.max(0, i));
     plekRef.current = n;
     setPlek(n);
-    wijzig({ laatst: ZONDAGEN[n].nr });
-  }, [wijzig]);
-  useEffect(() => { wijzig({ laatst: ZONDAGEN[start].nr }); }, [start, wijzig]);
+  }, []);
   // Houd dezelfde zondag in beeld als het toestel draait.
   useEffect(() => {
     if (lijst.current) lijst.current.scrollToOffset({ offset: plekRef.current * width, animated: false });
@@ -584,27 +556,6 @@ function RefPaneel({ vraag, letter }) {
   });
 }
 
-function SprongPaneel({ huidig, kies }) {
-  const { c } = useApp();
-  return (
-    <View style={s.raster}>
-      {Array.from({ length: TOTAAL_ZONDAGEN }, (_, i) => i + 1).map((nr) => {
-        const er = ZONDAGEN.some((z) => z.nr === nr);
-        const aan = nr === huidig;
-        return (
-          <View key={nr} style={s.rasterVak}>
-            <Pressable disabled={!er} onPress={() => kies(nr)} accessibilityRole="button" accessibilityLabel={`Zondag ${nr}`}
-              accessibilityState={{ disabled: !er, selected: aan }}
-              style={({ pressed }) => [s.rasterKnop, { backgroundColor: aan ? c.accent : er ? c.zacht : 'transparent', opacity: pressed ? 0.6 : er ? 1 : 0.4 }]}>
-              <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: LETTER, fontSize: 19, fontWeight: er ? '700' : '400', color: aan ? c.opAccent : c.inkt }}>{nr}</Text>
-            </Pressable>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-
 function WeergavePaneel() {
   const { c, staat, wijzig } = useApp();
   const grootte = GROOTTES[staat.grootte];
@@ -633,7 +584,7 @@ function WeergavePaneel() {
           trackColor={{ false: c.lijn, true: c.donker ? '#4F8577' : c.accent }} />
       </View>
       <Text style={{ color: c.stil, fontSize: 15, lineHeight: 22, marginTop: 20 }}>
-        Klassieke tekst van de Heidelbergse Catechismus. Wat je bewaart en leert, blijft op dit toestel.
+        Klassieke tekst van de Heidelbergse Catechismus. Wat je bewaart en leert, blijft op dit toestel. Versie {Constants.expoConfig?.version}.
       </Text>
     </View>
   );
@@ -739,7 +690,7 @@ function Hoofd() {
           <Paneel onSluit={sluitPaneel} sluitRef={paneelSluit}
             titel={paneel.soort === 'ref' ? `Bijbelteksten bij vraag ${paneel.vraag.nr}` : paneel.soort === 'sprong' ? 'Kies een zondag' : 'Weergave'}>
             {(sluit) => (paneel.soort === 'ref' ? <RefPaneel vraag={paneel.vraag} letter={paneel.letter} />
-              : paneel.soort === 'sprong' ? <SprongPaneel huidig={paneel.huidig} kies={(nr) => { paneel.ga(nr); sluit(); }} />
+              : paneel.soort === 'sprong' ? <Raster huidig={paneel.huidig} kies={(nr) => { paneel.ga(nr); sluit(); }} />
                 : <WeergavePaneel />)}
           </Paneel>
         )}
@@ -763,7 +714,6 @@ const s = StyleSheet.create({
   rij: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 14, minHeight: 60, borderBottomWidth: StyleSheet.hairlineWidth },
   rijNummer: { width: 34, fontFamily: LETTER, fontSize: 24, fontWeight: '700', alignSelf: 'flex-start' },
   rijTekst: { fontFamily: LETTER, fontSize: 18, lineHeight: 25 },
-  zondagTitel: { fontFamily: LETTER, fontSize: 21, fontWeight: '700' },
   onderregel: { fontSize: 15, lineHeight: 21, marginTop: 3 },
   voetnoot: { fontSize: 15, lineHeight: 22, paddingHorizontal: 20, paddingTop: 24 },
   iconKnop: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
@@ -771,13 +721,6 @@ const s = StyleSheet.create({
   knopTekst: { fontSize: 17, fontWeight: '600', textAlign: 'center' },
   keuze: { flexDirection: 'row', borderRadius: 10, padding: 3 },
   keuzeDeel: { flex: 1, minHeight: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  bord: { borderRadius: 6, borderWidth: 5, paddingHorizontal: 18, paddingTop: 8 },
-  rail: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', borderBottomWidth: 5, paddingTop: 14 },
-  railTekst: { fontFamily: LETTER, fontSize: 25, paddingBottom: 10 },
-  plaatjes: { flexDirection: 'row', gap: 5 },
-  plaat: { minWidth: 44, height: 58, paddingHorizontal: 8, borderTopLeftRadius: 2, borderTopRightRadius: 2, alignItems: 'center', justifyContent: 'center' },
-  plaatTekst: { fontFamily: LETTER, fontSize: 36, lineHeight: 44, fontWeight: '700' },
-  bordOnder: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 16 },
   balk: { height: 8, borderRadius: 4, marginTop: 12, marginBottom: 20, overflow: 'hidden' },
   zoekveld: { flexDirection: 'row', alignItems: 'center', borderRadius: 10, paddingLeft: 14, minHeight: 50 },
   zoekInvoer: { flex: 1, fontSize: 17, paddingHorizontal: 10, paddingVertical: 12 },
@@ -803,9 +746,10 @@ const s = StyleSheet.create({
   paneelTitel: { flex: 1, fontFamily: LETTER, fontSize: 22, fontWeight: '700' },
   paneelInhoud: { paddingHorizontal: 20, paddingBottom: 8 },
   refRij: { flexDirection: 'row', paddingVertical: 8, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: 8 },
+  rasterKop: { fontSize: 15, paddingTop: 22, paddingBottom: 8 },
   raster: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 },
-  rasterVak: { width: '16.66%', padding: 4 },
-  rasterKnop: { height: 46, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  rasterVak: { width: '20%', padding: 4 },
+  rasterKnop: { height: 54, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   letterRij: { flexDirection: 'row', gap: 10, marginTop: 14 },
   letterStap: { flex: 1, height: 52, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   instelling: { fontSize: 17, marginTop: 24, marginBottom: 10 },

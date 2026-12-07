@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import Constants from 'expo-constants';
 import SegmentedControl from '@react-native-segmented-control/segmented-control';
 import Slider from '@react-native-community/slider';
 import { GROOTTES } from '../opslag';
@@ -30,7 +31,7 @@ export default function Weergave() {
           <Text style={[s.vul, s.label]}>Bijbelverwijzingen tonen</Text>
           <Switch value={staat.verwijzingen} onValueChange={(verwijzingen) => wijzig({ verwijzingen })} accessibilityLabel="Bijbelverwijzingen tonen" trackColor={{ true: kleur.tint }} />
         </View>
-        <Text style={s.voet}>Klassieke tekst van de Heidelbergse Catechismus. Wat je bewaart en leert, blijft op dit toestel.</Text>
+        <Text style={s.voet}>Klassieke tekst van de Heidelbergse Catechismus. Wat je bewaart en leert, blijft op dit toestel. Versie {Constants.expoConfig?.version}.</Text>
       </ScrollView>
     </>
   );

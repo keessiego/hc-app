@@ -95,22 +95,17 @@ export const ZONDAGEN = [
 
 export const TOTAAL_ZONDAGEN = 52;
 export const VRAGEN = ZONDAGEN.flatMap((z) => z.vragen.map((v) => ({ ...v, zondag: z.nr })));
-export const DELEN = ZONDAGEN.reduce((uit, z) => {
-  const laatste = uit[uit.length - 1];
-  if (laatste && laatste.titel === z.deel) laatste.zondagen.push(z);
-  else uit.push({ titel: z.deel, zondagen: [z] });
-  return uit;
-}, []);
+// De indeling van alle 52 zondagen.
+export const DELEN = [
+  { titel: 'Inleiding', van: 1, tot: 1 },
+  { titel: 'Het eerste deel: van des mensen ellende', van: 2, tot: 4 },
+  { titel: 'Het tweede deel: van des mensen verlossing', van: 5, tot: 31 },
+  { titel: 'Het derde deel: van de dankbaarheid', van: 32, tot: 52 },
+].map((d) => ({ titel: d.titel, nummers: Array.from({ length: d.tot - d.van + 1 }, (_, i) => d.van + i) }));
+export const isErAl = (nr) => ZONDAGEN.some((z) => z.nr === nr);
 
 export const zonderRefs = (tekst) => tekst.replace(/\{[a-z]\}/g, '');
 export const plat = (tekst) => tekst.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-export const vraagBereik = (z) => {
-  const eerste = z.vragen[0].nr;
-  const laatste = z.vragen[z.vragen.length - 1].nr;
-  if (eerste === laatste) return `Vraag ${eerste}`;
-  return `Vraag ${eerste} ${laatste - eerste === 1 ? 'en' : 't/m'} ${laatste}`;
-};
-
 // Zoekt op woord, vraagnummer, "zondag 2" of bijbelverwijzing.
 export function zoek(invoer) {
   const term = plat(invoer.trim());
