@@ -7,6 +7,8 @@ export const useApp = () => useContext(AppContext);
 
 export const kleur = {
   tint: DynamicColorIOS({ light: '#1F5B4D', dark: '#86D3BF' }),
+  // Voor gevulde knoppen met witte letters.
+  knop: DynamicColorIOS({ light: '#1F5B4D', dark: '#2C7565' }),
   messing: DynamicColorIOS({ light: '#7D5A10', dark: '#E2BD6B' }),
   markeer: DynamicColorIOS({ light: '#F6E6B4', dark: '#57471B' }),
   inkt: PlatformColor('label'),

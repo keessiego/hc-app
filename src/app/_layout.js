@@ -33,7 +33,7 @@ export default function Hoofd() {
   return (
     <ThemeProvider value={thema}>
       <AppContext.Provider value={app}>
-        <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerTintColor: kleur.tint }}>
+        <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerTintColor: kleur.tint, headerTitleStyle: { color: kleur.inkt } }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Catechismus' }} />
           <Stack.Screen name="zondag/[nr]" />
           <Stack.Screen name="oefenen/[nr]" />
