@@ -21,7 +21,7 @@ jobs:
           npm install --no-audit --no-fund
           npx expo install expo-router react-native-screens expo-linking expo-constants expo-symbols expo-glass-effect expo-haptics @react-native-segmented-control/segmented-control @react-native-community/slider
           npx expo install --fix
-          cp package.json package-lock.json app.json uit/
+          cp package.json package-lock.json app.json uit/; cat package.json app.json
       - name: Bundelen voor iPhone en Android
         run: npx expo export --platform ios --platform android 2>&1 | tee uit/export.log; exit ${PIPESTATUS[0]}
       - uses: actions/upload-artifact@v4
@@ -32,10 +32,11 @@ jobs:
       fail-fast: false
       matrix: { mac: [macos-26, macos-26-intel] }
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     env:
       EXPO_NO_TELEMETRY: '1'
       MAESTRO_CLI_NO_ANALYTICS: '1'
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '600000'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,7 +47,7 @@ jobs:
           npm install --no-audit --no-fund
           npx expo install expo-router react-native-screens expo-linking expo-constants expo-symbols expo-glass-effect expo-haptics @react-native-segmented-control/segmented-control @react-native-community/slider
           npx expo install --fix
-          cp package.json package-lock.json app.json uit/
+          cp package.json package-lock.json app.json uit/; cat package.json app.json
       - name: Simulator starten
         run: |
           xcrun simctl list runtimes; xcrun simctl list devices available | tee uit/toestellen.txt
@@ -60,7 +61,9 @@ jobs:
         run: |
           (CI=1 npx expo start --ios --localhost > uit/metro.log 2>&1 &)
           for i in $(seq 1 60); do xcrun simctl listapps $ID | grep -q host.exp.Exponent && break; sleep 5; done
-          sleep 60
+          xcrun simctl listapps $ID | grep -A3 -i 'exp.Exponent' || echo 'EXPO GO ONTBREEKT'
+          for i in $(seq 1 40); do grep -q 'Bundled' uit/metro.log && break; sleep 5; done
+          sleep 20; cat uit/metro.log
           xcrun simctl io $ID screenshot uit/00-start.png
       - name: Doorklikken
         run: |
@@ -68,7 +71,9 @@ jobs:
           cd uit && ~/.maestro/bin/maestro --device $ID test ../.maestro/iphone.yaml --debug-output debug 2>&1 | tee maestro.log; exit ${PIPESTATUS[0]}
       - name: Laatste beeld
         if: always()
-        run: xcrun simctl io $ID screenshot uit/99-einde.png || true
+        run: |
+          cat uit/metro.log | tail -60
+          xcrun simctl io $ID screenshot uit/99-einde.png || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: '${{ matrix.mac }}', path: uit }
