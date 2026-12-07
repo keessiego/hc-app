@@ -4,7 +4,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useOpslag } from '../opslag';
 import { AppContext, kleur } from '../ios/app';
 
-export const unstable_settings = { initialRouteName: '(tabs)' };
+export const unstable_settings = { anchor: '(tabs)' };
 
 const THEMA = { systeem: 'unspecified', licht: 'light', donker: 'dark' };
 

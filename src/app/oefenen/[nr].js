@@ -6,6 +6,7 @@ import * as Haptics from 'expo-haptics';
 import { GROOTTES } from '../../opslag';
 import { VRAGEN, zonderRefs } from '../../tekst';
 import { SERIF, kleur, useApp } from '../../ios/app';
+import { bladerKnop } from '../../ios/bladerknop';
 
 const STANDEN = ['Lezen', 'Gaten', 'Letters', 'Leeg'];
 
@@ -46,13 +47,13 @@ export default function Oefenen() {
     <>
       <Stack.Title>{`Vraag ${v.nr}`}</Stack.Title>
       <Stack.Toolbar>
-        <Stack.Toolbar.Button icon="chevron.left" accessibilityLabel="Vorige vraag" disabled={plek === 0} onPress={() => setPlek(plek - 1)} />
+        {bladerKnop({ symbool: 'chevron.left', label: 'Vorige vraag', uit: plek === 0, onPress: () => setPlek(plek - 1) })}
         <Stack.Toolbar.Spacer />
         <Stack.Toolbar.Button variant={gekend ? 'plain' : 'prominent'} tintColor={kleur.tint} onPress={ken}>
           {gekend ? 'Gekend ✓' : 'Ik ken dit antwoord'}
         </Stack.Toolbar.Button>
         <Stack.Toolbar.Spacer />
-        <Stack.Toolbar.Button icon="chevron.right" accessibilityLabel="Volgende vraag" disabled={plek === VRAGEN.length - 1} onPress={() => setPlek(plek + 1)} />
+        {bladerKnop({ symbool: 'chevron.right', label: 'Volgende vraag', uit: plek === VRAGEN.length - 1, onPress: () => setPlek(plek + 1) })}
       </Stack.Toolbar>
       <ScrollView style={s.vlak} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.inhoud}>
         <SegmentedControl values={STANDEN} selectedIndex={stand} style={s.standen}

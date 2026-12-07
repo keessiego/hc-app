@@ -5,6 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { GROOTTES } from '../../opslag';
 import { ZONDAGEN, deelTekst } from '../../tekst';
 import { SERIF, kleur, useApp } from '../../ios/app';
+import { bladerKnop } from '../../ios/bladerknop';
 import { SymboolKnop } from '../../ios/onderdelen';
 
 function Antwoord({ vraag, grootte, verwijzingen, onRef }) {
@@ -104,11 +105,11 @@ export default function Lezen() {
         <Stack.Toolbar.Button icon="textformat.size" accessibilityLabel="Weergave aanpassen" onPress={() => router.push('/weergave')} />
       </Stack.Toolbar>
       <Stack.Toolbar>
-        <Stack.Toolbar.Button icon="chevron.left" accessibilityLabel="Vorige zondag" disabled={plek === 0} onPress={() => ga(plek - 1)} />
+        {bladerKnop({ symbool: 'chevron.left', label: 'Vorige zondag', uit: plek === 0, onPress: () => ga(plek - 1) })}
         <Stack.Toolbar.Spacer />
-        <Stack.Toolbar.Button icon="square.grid.3x3" accessibilityLabel="Kies een zondag" onPress={() => router.push(`/kies?huidig=${huidig.nr}`)} />
+        <Stack.Toolbar.Button onPress={() => router.push(`/kies?huidig=${huidig.nr}`)}>Kies zondag</Stack.Toolbar.Button>
         <Stack.Toolbar.Spacer />
-        <Stack.Toolbar.Button icon="chevron.right" accessibilityLabel="Volgende zondag" disabled={plek === ZONDAGEN.length - 1} onPress={() => ga(plek + 1)} />
+        {bladerKnop({ symbool: 'chevron.right', label: 'Volgende zondag', uit: plek === ZONDAGEN.length - 1, onPress: () => ga(plek + 1) })}
       </Stack.Toolbar>
       <FlatList ref={lijst} data={ZONDAGEN} horizontal pagingEnabled showsHorizontalScrollIndicator={false} bounces={false}
         style={s.lijst} keyExtractor={(z) => String(z.nr)} initialScrollIndex={start} initialNumToRender={1} windowSize={3}
