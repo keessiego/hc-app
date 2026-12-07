@@ -116,12 +116,15 @@ export default function Lezen() {
         contentInsetAdjustmentBehavior="never" getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
         onMomentumScrollEnd={(e) => meld(Math.round(e.nativeEvent.contentOffset.x / width))}
         renderItem={({ item }) => <Pagina zondag={item} breedte={width} doel={item.nr === Number(nr) ? Number(vraag) : undefined} />} />
+      {/* Houdt de linkerrand vrij van het bladeren, zodat de veeg terug van iOS werkt. */}
+      <View collapsable={false} accessible={false} style={s.rand} />
     </>
   );
 }
 
 const s = StyleSheet.create({
   vul: { flex: 1 },
+  rand: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 20 },
   lijst: { flex: 1, backgroundColor: kleur.vlak },
   pagina: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 40 },
   deel: { fontSize: 15, color: kleur.stil },
