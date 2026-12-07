@@ -7,6 +7,7 @@ import { ZONDAGEN, deelTekst } from '../../tekst';
 import { SERIF, kleur, useApp } from '../../ios/app';
 import { bladerKnop } from '../../ios/bladerknop';
 import { SymboolKnop } from '../../ios/onderdelen';
+import { ZondagKnop, ZondagMenu } from '../../ios/zondagmenu';
 
 // Tekst met aantikbare verwijzingsletters.
 function MetRefs({ tekst, grootte, stijl, verwijzingen, onRef, ...rest }) {
@@ -72,13 +73,12 @@ function Pagina({ zondag, breedte, doel }) {
 
 export default function Lezen() {
   const { nr, vraag } = useLocalSearchParams();
-  const { sprong } = useApp();
   const router = useRouter();
   const { width } = useWindowDimensions();
   const start = Math.max(0, ZONDAGEN.findIndex((z) => z.nr === Number(nr)));
   const [plek, setPlek] = useState(start);
   const plekRef = useRef(start);
-  const eersteSprong = useRef(sprong);
+  const [menu, setMenu] = useState(false);
   const lijst = useRef(null);
 
   const meld = useCallback((i) => {
@@ -93,23 +93,16 @@ export default function Lezen() {
   }, [meld, width]);
 
   useEffect(() => { lijst.current?.scrollToOffset({ offset: plekRef.current * width, animated: false }); }, [width]);
-  useEffect(() => {
-    if (!sprong || sprong === eersteSprong.current) return;
-    eersteSprong.current = sprong;
-    ga(ZONDAGEN.findIndex((z) => z.nr === sprong.nr));
-  }, [sprong, ga]);
 
   const huidig = ZONDAGEN[plek];
   return (
     <>
-      <Stack.Title>{`Zondag ${huidig.nr}`}</Stack.Title>
+      <Stack.Title asChild><ZondagKnop nr={huidig.nr} open={menu} onPress={() => setMenu((m) => !m)} /></Stack.Title>
       <Stack.Toolbar placement="right">
         <Stack.Toolbar.Button icon="textformat.size" accessibilityLabel="Weergave aanpassen" onPress={() => router.push('/weergave')} />
       </Stack.Toolbar>
       <Stack.Toolbar>
         {bladerKnop({ symbool: 'chevron.left', label: 'Vorige zondag', uit: plek === 0, onPress: () => ga(plek - 1) })}
-        <Stack.Toolbar.Spacer />
-        <Stack.Toolbar.Button onPress={() => router.push(`/kies?huidig=${huidig.nr}`)}>Kies zondag</Stack.Toolbar.Button>
         <Stack.Toolbar.Spacer />
         {bladerKnop({ symbool: 'chevron.right', label: 'Volgende zondag', uit: plek === ZONDAGEN.length - 1, onPress: () => ga(plek + 1) })}
       </Stack.Toolbar>
@@ -120,6 +113,8 @@ export default function Lezen() {
         renderItem={({ item }) => <Pagina zondag={item} breedte={width} doel={item.nr === Number(nr) ? Number(vraag) : undefined} />} />
       {/* Houdt de linkerrand vrij van het bladeren, zodat de veeg terug van iOS werkt. */}
       <View collapsable={false} accessible={false} style={s.rand} />
+      <ZondagMenu open={menu} huidig={huidig.nr} onSluit={() => setMenu(false)}
+        kies={(nummer) => { setMenu(false); ga(ZONDAGEN.findIndex((z) => z.nr === nummer)); }} />
     </>
   );
 }

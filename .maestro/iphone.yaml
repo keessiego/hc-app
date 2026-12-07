@@ -14,11 +14,13 @@ appId: host.exp.Exponent
 - takeScreenshot: 03-zondag2
 - swipe: { start: "85%,50%", end: "15%,50%" }
 - extendedWaitUntil: { visible: "Heeft dan God den mens.*", timeout: 15000 }
-- tapOn: "Kies zondag"
-- extendedWaitUntil: { visible: "Kies een zondag", timeout: 15000 }
+- assertNotVisible: "Kies zondag"
+- tapOn: "Zondag 3, kies een andere zondag"
+- extendedWaitUntil: { visible: "Zondag 5", timeout: 15000 }
 - waitForAnimationToEnd
 - takeScreenshot: 04-kies
 - tapOn: "Zondag 1"
+- extendedWaitUntil: { notVisible: "Zondag 5", timeout: 15000 }
 - extendedWaitUntil: { visible: "Wat is uw enige troost.*", timeout: 15000 }
 - waitForAnimationToEnd
 - tapOn: "Weergave aanpassen"
@@ -39,7 +41,7 @@ appId: host.exp.Exponent
 - tapOn: "Volgende vraag|Forward"
 - extendedWaitUntil: { visible: "Hoeveel stukken.*", timeout: 15000 }
 - swipe: { start: "1%,50%", end: "90%,50%" }
-- extendedWaitUntil: { visible: "Kies zondag", timeout: 15000 }
+- extendedWaitUntil: { visible: "Zondag 1, kies een andere zondag", timeout: 15000 }
 - waitForAnimationToEnd
 - swipe: { start: "1%,50%", end: "90%,50%" }
 - extendedWaitUntil: { visible: "Zondag 3", timeout: 15000 }
@@ -48,6 +50,12 @@ appId: host.exp.Exponent
 - tapOn: "Zondag 52"
 - extendedWaitUntil: { visible: "Wat beduidt het woordeken.*|Oefen vraag 127", timeout: 20000 }
 - takeScreenshot: 12-zondag52
+- tapOn: "Zondag 52, kies een andere zondag"
+- extendedWaitUntil: { visible: "Zondag 51", timeout: 15000 }
+- waitForAnimationToEnd
+- takeScreenshot: 13-uitgeklapt
+- tapOn: "Zondag 52, kies een andere zondag"
+- extendedWaitUntil: { notVisible: "Zondag 51", timeout: 15000 }
 - swipe: { start: "1%,50%", end: "90%,50%" }
 - extendedWaitUntil: { visible: "Zondag 51", timeout: 15000 }
 - waitForAnimationToEnd
