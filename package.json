@@ -1,6 +1,6 @@
 {
   "name": "hc-app",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "main": "index.js",
   "scripts": {
@@ -14,7 +14,6 @@
     "@react-native-segmented-control/segmented-control": "2.5.7",
     "expo": "~58.1.1",
     "expo-constants": "~58.0.16",
-    "expo-glass-effect": "~58.0.6",
     "expo-haptics": "~58.0.8",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.34",

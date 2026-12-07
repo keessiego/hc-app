@@ -9,7 +9,6 @@ export const kleur = {
   tint: DynamicColorIOS({ light: '#1F5B4D', dark: '#86D3BF' }),
   messing: DynamicColorIOS({ light: '#7D5A10', dark: '#E2BD6B' }),
   markeer: DynamicColorIOS({ light: '#F6E6B4', dark: '#57471B' }),
-  bord: DynamicColorIOS({ light: '#1C4A3F', dark: '#173A32' }),
   inkt: PlatformColor('label'),
   stil: PlatformColor('secondaryLabel'),
   vaag: PlatformColor('tertiaryLabel'),

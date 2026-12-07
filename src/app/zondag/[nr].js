@@ -68,7 +68,7 @@ function Pagina({ zondag, breedte, doel }) {
 
 export default function Lezen() {
   const { nr, vraag } = useLocalSearchParams();
-  const { wijzig, sprong } = useApp();
+  const { sprong } = useApp();
   const router = useRouter();
   const { width } = useWindowDimensions();
   const start = Math.max(0, ZONDAGEN.findIndex((z) => z.nr === Number(nr)));
@@ -81,15 +81,13 @@ export default function Lezen() {
     const n = Math.min(ZONDAGEN.length - 1, Math.max(0, i));
     plekRef.current = n;
     setPlek(n);
-    wijzig({ laatst: ZONDAGEN[n].nr });
-  }, [wijzig]);
+  }, []);
   const ga = useCallback((i) => {
     if (i < 0 || i >= ZONDAGEN.length) return;
     lijst.current?.scrollToOffset({ offset: i * width, animated: Math.abs(i - plekRef.current) === 1 });
     meld(i);
   }, [meld, width]);
 
-  useEffect(() => { wijzig({ laatst: ZONDAGEN[start].nr }); }, [start, wijzig]);
   useEffect(() => { lijst.current?.scrollToOffset({ offset: plekRef.current * width, animated: false }); }, [width]);
   useEffect(() => {
     if (!sprong || sprong === eersteSprong.current) return;

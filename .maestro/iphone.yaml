@@ -1,9 +1,10 @@
 appId: host.exp.Exponent
 ---
-- extendedWaitUntil: { visible: "Verder lezen.*", timeout: 120000 }
+- extendedWaitUntil: { visible: "Zondag 1", timeout: 120000 }
 - waitForAnimationToEnd
 - takeScreenshot: 01-zondagen
-- tapOn: { text: "Verder lezen.*", point: "50%,82%" }
+- assertNotVisible: "Verder lezen.*"
+- tapOn: "Zondag 1"
 - extendedWaitUntil: { visible: "Bewaar vraag 1", timeout: 20000 }
 - takeScreenshot: 02-lezen
 - tapOn: "Bewaar vraag 1"
@@ -14,10 +15,10 @@ appId: host.exp.Exponent
 - swipe: { start: "85%,50%", end: "15%,50%" }
 - extendedWaitUntil: { visible: "Heeft dan God den mens.*", timeout: 15000 }
 - tapOn: "Kies zondag"
-- extendedWaitUntil: { visible: "Zondag 52|Zondag 30", timeout: 15000 }
+- extendedWaitUntil: { visible: "Kies een zondag", timeout: 15000 }
 - waitForAnimationToEnd
 - takeScreenshot: 04-kies
-- tapOn: { text: "Zondag 1" }
+- tapOn: "Zondag 1"
 - extendedWaitUntil: { visible: "Wat is uw enige troost.*", timeout: 15000 }
 - waitForAnimationToEnd
 - tapOn: "Weergave aanpassen"
@@ -41,7 +42,7 @@ appId: host.exp.Exponent
 - extendedWaitUntil: { visible: "Kies zondag", timeout: 15000 }
 - waitForAnimationToEnd
 - swipe: { start: "1%,50%", end: "90%,50%" }
-- extendedWaitUntil: { visible: "Verder lezen.*", timeout: 15000 }
+- extendedWaitUntil: { visible: "Zondag 3", timeout: 15000 }
 - waitForAnimationToEnd
 - tapOn: "Leren"
 - extendedWaitUntil: { visible: "1 van 8 antwoorden gekend", timeout: 15000 }
