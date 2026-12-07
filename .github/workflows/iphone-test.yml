@@ -1,8 +1,6 @@
 # Opent de app in Expo Go op een iPhone-simulator en maakt schermafbeeldingen.
 name: iPhone-test
 on:
-  push:
-    branches: ['ios-ontwerp']
   workflow_dispatch: {}
 permissions:
   contents: read
