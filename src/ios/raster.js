@@ -3,7 +3,7 @@ import { DELEN, isErAl } from '../tekst';
 import { SERIF, kleur } from './app';
 
 // Alle zondagen als cijfer, per deel van de catechismus.
-export default function Raster({ huidig, kies, vlak = kleur.vul }) {
+export default function Raster({ huidig, huidigRef, kies, vlak = kleur.vul }) {
   return DELEN.map((d) => (
     <View key={d.titel}>
       <Text accessibilityRole="header" style={s.kop}>{d.titel}</Text>
@@ -12,7 +12,7 @@ export default function Raster({ huidig, kies, vlak = kleur.vul }) {
           const er = isErAl(nr);
           const aan = nr === huidig;
           return (
-            <View key={nr} style={s.vak}>
+            <View key={nr} ref={aan ? huidigRef : undefined} collapsable={false} style={s.vak}>
               <Pressable disabled={!er} onPress={() => kies(nr)} accessibilityRole="button" accessibilityLabel={`Zondag ${nr}`}
                 accessibilityState={{ disabled: !er, selected: aan }}
                 style={({ pressed }) => [s.knop, er && { backgroundColor: vlak }, aan && { backgroundColor: kleur.tint }, pressed && { opacity: 0.5 }]}>
