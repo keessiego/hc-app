@@ -1,6 +1,6 @@
 # Heidelbergse Catechismus
 
-App voor iPhone en Android, gebouwd met Expo (SDK 58). Deze testversie bevat zondag 1, 2 en 3 in de klassieke tekst.
+App voor iPhone en Android, gebouwd met Expo (SDK 58). Met alle 52 zondagen in de klassieke tekst.
 
 ## Testen in Expo Go
 
@@ -12,16 +12,15 @@ Vanaf een computer met Node.js 22.13+ (22-reeks) of 24.3+ (24-reeks): `npm insta
 
 | Map of bestand | Inhoud |
 | --- | --- |
-| `src/tekst.js` | Alle vragen, antwoorden en bijbelverwijzingen, voor beide versies |
+| `src/zondagen.js` | Alle vragen, antwoorden en bijbelverwijzingen, voor beide versies |
+| `src/tekst.js` | Indeling in delen en het zoeken |
 | `src/opslag.js` | Wat je bewaart, leert en instelt |
 | `src/app`, `src/ios` | iPhone-versie met onderdelen van iOS zelf (Liquid Glass vanaf iOS 26) |
 | `App.js` | Android-versie |
 | `.maestro/iphone.yaml` | Kliktest voor de iPhone-versie, te starten op GitHub via Actions, iPhone-test |
 
-## Tekst nakijken
+## Tekst
 
-Pas de tekst aan in `src/tekst.js`. Een letter tussen accolades, zoals `{a}`, verwijst naar de bijbeltekst met die letter in `refs`. De tekst en vooral de verwijzingen moeten nog worden nagekeken:
+De tekst staat in `src/zondagen.js` en is automatisch overgenomen uit GBS Bijbel Online (bijbel-statenvertaling.com), via [StatenBijbel](https://github.com/Willgo97/StatenBijbel). De oorspronkelijke tekst is rechtenvrij, maar de GBS vermeldt copyright bij haar uitgaven. Vraag de GBS om toestemming voordat de app in de App Store of Play Store komt. Met de hand aangevuld: de tien geboden bij vraag 92, Gen. 3 bij vraag 7a en Jes. 53 bij vraag 19c.
 
-- [ ] Zondag 1
-- [ ] Zondag 2
-- [ ] Zondag 3
+Een letter tussen accolades, zoals `{a}`, verwijst naar de bijbelteksten met die letter in `refs`.
