@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { GROOTTES } from '../../opslag';
-import { ZONDAGEN, deelTekst } from '../../tekst';
+import { deelTekst } from '../../tekst';
 import { SERIF, kleur, useApp } from '../../ios/app';
-import { bladerKnop } from '../../ios/bladerknop';
+import Lezer, { useDoel } from '../../ios/lezer';
 import { SymboolKnop } from '../../ios/onderdelen';
-import { ZondagKnop, ZondagMenu } from '../../ios/zondagmenu';
 
 // Tekst met aantikbare verwijzingsletters.
 function MetRefs({ tekst, grootte, stijl, verwijzingen, onRef, ...rest }) {
@@ -26,11 +24,10 @@ function MetRefs({ tekst, grootte, stijl, verwijzingen, onRef, ...rest }) {
   );
 }
 
-function Pagina({ zondag, breedte, doel }) {
+function Pagina({ pagina: zondag, breedte, doel }) {
   const { staat, wissel } = useApp();
   const router = useRouter();
-  const rol = useRef(null);
-  const gesprongen = useRef(false);
+  const { rol, meet } = useDoel(doel);
   const grootte = GROOTTES[staat.grootte];
   const toonRef = (nummer, letter) => router.push(`/verwijzingen?vraag=${nummer}&letter=${letter}`);
   return (
@@ -40,13 +37,7 @@ function Pagina({ zondag, breedte, doel }) {
       {zondag.vragen.map((v, i) => {
         const bewaard = staat.bewaard.includes(v.nr);
         return (
-          <View key={v.nr} style={s.blok} onLayout={(e) => {
-            if (v.nr !== doel || gesprongen.current) return;
-            gesprongen.current = true;
-            const y = e.nativeEvent.layout.y;
-            // Even wachten tot de hele pagina is opgemaakt; 110 is de hoogte van de balk bovenin.
-            if (i > 0) setTimeout(() => rol.current?.scrollTo({ y: Math.max(0, y - 110), animated: false }), 80);
-          }}>
+          <View key={v.nr} style={s.blok} onLayout={meet(v.nr, i === 0)}>
             <Text style={s.nummer}>Vraag {v.nr}</Text>
             <MetRefs tekst={v.vraagMetRefs} grootte={grootte} verwijzingen={staat.verwijzingen} onRef={(l) => toonRef(v.nr, l)} accessibilityRole="header"
               stijl={[s.vraag, { fontSize: grootte + 3, lineHeight: Math.round((grootte + 3) * 1.3) }]} />
@@ -71,58 +62,13 @@ function Pagina({ zondag, breedte, doel }) {
   );
 }
 
-export default function Lezen() {
+export default function Zondag() {
   const { nr, vraag } = useLocalSearchParams();
-  const router = useRouter();
-  const { width } = useWindowDimensions();
-  const start = Math.max(0, ZONDAGEN.findIndex((z) => z.nr === Number(nr)));
-  const [plek, setPlek] = useState(start);
-  const plekRef = useRef(start);
-  const [menu, setMenu] = useState(false);
-  const lijst = useRef(null);
-
-  const meld = useCallback((i) => {
-    const n = Math.min(ZONDAGEN.length - 1, Math.max(0, i));
-    plekRef.current = n;
-    setPlek(n);
-  }, []);
-  const ga = useCallback((i) => {
-    if (i < 0 || i >= ZONDAGEN.length) return;
-    lijst.current?.scrollToOffset({ offset: i * width, animated: Math.abs(i - plekRef.current) === 1 });
-    meld(i);
-  }, [meld, width]);
-
-  useEffect(() => { lijst.current?.scrollToOffset({ offset: plekRef.current * width, animated: false }); }, [width]);
-
-  const huidig = ZONDAGEN[plek];
-  return (
-    <>
-      <Stack.Title asChild><ZondagKnop nr={huidig.nr} open={menu} onPress={() => setMenu((m) => !m)} /></Stack.Title>
-      <Stack.Toolbar placement="right">
-        <Stack.Toolbar.Button icon="textformat.size" accessibilityLabel="Weergave aanpassen" onPress={() => router.push('/weergave')} />
-      </Stack.Toolbar>
-      <Stack.Toolbar>
-        {bladerKnop({ symbool: 'chevron.left', label: 'Vorige zondag', uit: plek === 0, onPress: () => ga(plek - 1) })}
-        <Stack.Toolbar.Spacer />
-        {bladerKnop({ symbool: 'chevron.right', label: 'Volgende zondag', uit: plek === ZONDAGEN.length - 1, onPress: () => ga(plek + 1) })}
-      </Stack.Toolbar>
-      <FlatList ref={lijst} data={ZONDAGEN} horizontal pagingEnabled showsHorizontalScrollIndicator={false} bounces={false}
-        style={s.lijst} keyExtractor={(z) => String(z.nr)} initialScrollIndex={start} initialNumToRender={1} windowSize={3}
-        contentInsetAdjustmentBehavior="never" getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
-        onMomentumScrollEnd={(e) => meld(Math.round(e.nativeEvent.contentOffset.x / width))}
-        renderItem={({ item }) => <Pagina zondag={item} breedte={width} doel={item.nr === Number(nr) ? Number(vraag) : undefined} />} />
-      {/* Houdt de linkerrand vrij van het bladeren, zodat de veeg terug van iOS werkt. */}
-      <View collapsable={false} accessible={false} style={s.rand} />
-      <ZondagMenu open={menu} huidig={huidig.nr} onSluit={() => setMenu(false)}
-        kies={(nummer) => { setMenu(false); ga(ZONDAGEN.findIndex((z) => z.nr === nummer)); }} />
-    </>
-  );
+  return <Lezer boek="hc" pagina={String(nr)} stuk={vraag ? Number(vraag) : undefined} Pagina={Pagina} />;
 }
 
 const s = StyleSheet.create({
   vul: { flex: 1 },
-  rand: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 20 },
-  lijst: { flex: 1, backgroundColor: kleur.vlak },
   pagina: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 40 },
   deel: { fontSize: 15, color: kleur.stil },
   kop: { fontSize: 17, fontWeight: '600', color: kleur.inkt, marginTop: 6 },

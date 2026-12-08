@@ -1,22 +1,19 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { DELEN, isErAl } from '../tekst';
 import { SERIF, kleur } from './app';
 
-// Alle zondagen als cijfer, per deel van de catechismus.
-export default function Raster({ huidig, huidigRef, kies, vlak = kleur.vul }) {
-  return DELEN.map((d) => (
-    <View key={d.titel}>
-      <Text accessibilityRole="header" style={s.kop}>{d.titel}</Text>
+// Zondagen of artikelen als cijfers, per groep. `doelRef` komt op de tegel of groep waar het menu bij opent.
+export default function Raster({ groepen, huidig, doelRef, kies, vlak = kleur.vul }) {
+  return groepen.map((g) => (
+    <View key={g.id} ref={g.id === huidig && g.tegels.length > 1 ? doelRef : undefined} collapsable={false}>
+      {g.titel ? <Text accessibilityRole="header" style={s.kop}>{g.titel}</Text> : <View style={s.ruimte} />}
       <View style={s.raster}>
-        {d.nummers.map((nr) => {
-          const er = isErAl(nr);
-          const aan = nr === huidig;
+        {g.tegels.map((t) => {
+          const aan = t.id === huidig;
           return (
-            <View key={nr} ref={aan ? huidigRef : undefined} collapsable={false} style={s.vak}>
-              <Pressable disabled={!er} onPress={() => kies(nr)} accessibilityRole="button" accessibilityLabel={`Zondag ${nr}`}
-                accessibilityState={{ disabled: !er, selected: aan }}
-                style={({ pressed }) => [s.knop, er && { backgroundColor: vlak }, aan && { backgroundColor: kleur.tint }, pressed && { opacity: 0.5 }]}>
-                <Text maxFontSizeMultiplier={1.2} style={[s.nummer, { color: aan ? kleur.vlak : er ? kleur.inkt : kleur.vaag, fontWeight: er ? '600' : '400' }]}>{nr}</Text>
+            <View key={t.id} ref={aan ? doelRef : undefined} collapsable={false} style={[s.vak, t.breed && s.breed]}>
+              <Pressable onPress={() => kies(t)} accessibilityRole="button" accessibilityLabel={t.uitleg} accessibilityState={{ selected: aan }}
+                style={({ pressed }) => [s.knop, { backgroundColor: aan ? kleur.tint : vlak }, pressed && { opacity: 0.5 }]}>
+                <Text maxFontSizeMultiplier={1.2} style={[s.nummer, { color: aan ? kleur.vlak : kleur.inkt }, t.breed && s.woord]}>{t.label}</Text>
               </Pressable>
             </View>
           );
@@ -28,8 +25,11 @@ export default function Raster({ huidig, huidigRef, kies, vlak = kleur.vul }) {
 
 const s = StyleSheet.create({
   kop: { fontSize: 17, lineHeight: 22, fontWeight: '600', color: kleur.stil, paddingHorizontal: 4, paddingTop: 24, paddingBottom: 8 },
+  ruimte: { height: 20 },
   raster: { flexDirection: 'row', flexWrap: 'wrap' },
   vak: { width: '20%', padding: 4 },
+  breed: { width: '100%' },
   knop: { height: 58, borderRadius: 18, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
-  nummer: { fontFamily: SERIF, fontSize: 23 },
+  nummer: { fontFamily: SERIF, fontSize: 23, fontWeight: '600' },
+  woord: { fontSize: 19 },
 });

@@ -1,6 +1,7 @@
 // Wat je bewaart, leert en instelt. Alles blijft op het toestel.
 import { useCallback, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { isStuk } from './geschriften';
 import { VRAGEN } from './tekst';
 
 export const GROOTTES = [17, 19, 21, 24, 28];
@@ -10,10 +11,12 @@ const BEGIN = { bewaard: [], gekend: [], grootte: 1, thema: 'systeem', verwijzin
 
 function schoon(ruw) {
   const s = ruw && typeof ruw === 'object' ? ruw : {};
-  const nummers = (x) => (Array.isArray(x) ? x.filter((n) => VRAGEN.some((v) => v.nr === n)) : []);
+  const isVraag = (n) => VRAGEN.some((v) => v.nr === n);
+  const lijst = (x, geldig) => (Array.isArray(x) ? x.filter(geldig) : []);
   return {
-    bewaard: nummers(s.bewaard),
-    gekend: nummers(s.gekend),
+    // Vragen zijn bewaard als nummer, artikelen als id zoals 'ngb-3'.
+    bewaard: lijst(s.bewaard, (x) => isVraag(x) || isStuk(x)),
+    gekend: lijst(s.gekend, isVraag),
     grootte: GROOTTES[s.grootte] ? s.grootte : BEGIN.grootte,
     thema: ['systeem', 'licht', 'donker'].includes(s.thema) ? s.thema : BEGIN.thema,
     verwijzingen: typeof s.verwijzingen === 'boolean' ? s.verwijzingen : BEGIN.verwijzingen,

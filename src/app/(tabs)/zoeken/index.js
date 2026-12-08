@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
+import { GESCHRIFTEN, zoekStukken } from '../../../geschriften';
 import { plat, zoek, zonderRefs } from '../../../tekst';
 import { kleur } from '../../../ios/app';
+import { naarStuk } from '../../../ios/naar';
 import { Groep, Leeg, Rij } from '../../../ios/onderdelen';
 
 function Fragment({ tekst, term }) {
@@ -23,6 +25,7 @@ export default function Zoeken() {
   const [invoer, setInvoer] = useState('');
   const term = plat(invoer.trim());
   const uitslag = useMemo(() => zoek(invoer), [invoer]);
+  const stukken = useMemo(() => zoekStukken(invoer), [invoer]);
   return (
     <>
       <Stack.Title large>Zoeken</Stack.Title>
@@ -33,10 +36,11 @@ export default function Zoeken() {
           <Groep titel="Zo kun je zoeken">
             <Rij key="woord" pijl={false} titel="Op een woord" onder="Bijvoorbeeld: troost" onPress={() => setInvoer('troost')} />
             <Rij key="zondag" pijl={false} titel="Op een zondag of vraag" onder="Bijvoorbeeld: zondag 3" onPress={() => setInvoer('zondag 3')} />
+            <Rij key="artikel" pijl={false} titel="Op een artikel" onder="Bijvoorbeeld: artikel 5" onPress={() => setInvoer('artikel 5')} />
             <Rij key="bijbel" pijl={false} titel="Op een bijbelboek" onder="Bijvoorbeeld: Rom." onPress={() => setInvoer('Rom.')} />
           </Groep>
         )}
-        {term !== '' && uitslag.length === 0 && (
+        {term !== '' && uitslag.length + stukken.length === 0 && (
           <Leeg symbool="magnifyingglass" titel="Niets gevonden" tekst={`Er staat niets over “${invoer.trim()}” in. Probeer een korter woord.`} />
         )}
         {uitslag.length > 0 && (
@@ -47,6 +51,17 @@ export default function Zoeken() {
             ))}
           </Groep>
         )}
+        {GESCHRIFTEN.slice(1).map((g) => {
+          const rijen = stukken.filter((x) => x.boek === g.id);
+          return rijen.length > 0 && (
+            <Groep key={g.id} titel={`${g.naam} (${rijen.length})`}>
+              {rijen.map((x) => (
+                <Rij key={x.id} titel={x.plaats} onder={<Fragment tekst={`${x.kop ? `${x.kop}. ` : ''}${x.tekst.replace(/\n/g, ' ')}`} term={term} />}
+                  onPress={() => router.push(naarStuk(x))} />
+              ))}
+            </Groep>
+          );
+        })}
       </ScrollView>
     </>
   );

@@ -3,7 +3,7 @@
     "name": "Catechismus",
     "slug": "hc-app",
     "owner": "lourenskerkhoffs-team",
-    "version": "0.3.1",
+    "version": "0.4.0",
     "platforms": [
       "ios",
       "android"

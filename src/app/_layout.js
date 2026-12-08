@@ -32,6 +32,7 @@ export default function Hoofd() {
         <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerTintColor: kleur.tint, headerTitleStyle: { color: kleur.inkt } }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Catechismus' }} />
           <Stack.Screen name="zondag/[nr]" options={{ title: 'Zondag' }} />
+          <Stack.Screen name="boek/[boek]/[pagina]" options={{ title: 'Artikel' }} />
           <Stack.Screen name="oefenen/[nr]" />
           <Stack.Screen name="verwijzingen" options={{ ...paneel, title: 'Bijbelteksten', sheetAllowedDetents: [0.5, 1] }} />
           <Stack.Screen name="weergave" options={{ ...paneel, title: 'Weergave', sheetAllowedDetents: [0.65, 1] }} />

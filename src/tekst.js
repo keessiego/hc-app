@@ -1,7 +1,6 @@
 // Hulpfuncties rond de tekst. De vragen en antwoorden zelf staan in zondagen.js.
 import TEKST from './zondagen';
 
-export const TOTAAL_ZONDAGEN = 52;
 export const zonderRefs = (tekst) => tekst.replace(/\{[a-z]\}/g, '');
 
 // De indeling van alle 52 zondagen.
@@ -19,7 +18,6 @@ export const ZONDAGEN = TEKST.map((z) => ({
   vragen: z.vragen.map((v) => ({ ...v, vraag: zonderRefs(v.vraag), vraagMetRefs: v.vraag })),
 }));
 export const VRAGEN = ZONDAGEN.flatMap((z) => z.vragen.map((v) => ({ ...v, zondag: z.nr })));
-export const isErAl = (nr) => ZONDAGEN.some((z) => z.nr === nr);
 
 export const plat = (tekst) => tekst.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 // Zoekt op woord, vraagnummer, "zondag 2" of bijbelverwijzing.

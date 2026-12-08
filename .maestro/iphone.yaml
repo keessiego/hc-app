@@ -59,12 +59,53 @@ appId: host.exp.Exponent
 - swipe: { start: "1%,50%", end: "90%,50%" }
 - extendedWaitUntil: { visible: "Zondag 51", timeout: 15000 }
 - waitForAnimationToEnd
+- scrollUntilVisible: { element: "Belijdenis", direction: UP, timeout: 60000 }
+- waitForAnimationToEnd
+- tapOn: "Belijdenis"
+- extendedWaitUntil: { visible: "Artikel 1", timeout: 15000 }
+- takeScreenshot: 14-belijdenis
+- tapOn: "Artikel 1"
+- extendedWaitUntil: { visible: "Dat er een enig God is", timeout: 15000 }
+- tapOn: "Bewaar Artikel 1"
+- assertVisible: "Artikel 1 niet meer bewaren"
+- tapOn: "Volgend artikel|Forward"
+- extendedWaitUntil: { visible: "Door wat middel God.*", timeout: 15000 }
+- waitForAnimationToEnd
+- tapOn: "Artikel 2, kies een ander artikel"
+- extendedWaitUntil: { visible: "Artikel 15", timeout: 15000 }
+- waitForAnimationToEnd
+- takeScreenshot: 15-artikelmenu
+- tapOn: "Artikel 15"
+- extendedWaitUntil: { visible: "Van de erfzonde", timeout: 15000 }
+- waitForAnimationToEnd
+- swipe: { start: "1%,50%", end: "90%,50%" }
+- extendedWaitUntil: { visible: "Leerregels", timeout: 15000 }
+- waitForAnimationToEnd
+- tapOn: "Leerregels"
+- extendedWaitUntil: { visible: "Voorrede", timeout: 15000 }
+- takeScreenshot: 16-leerregels
+- tapOn: "Hoofdstuk 1, artikel 8"
+- extendedWaitUntil: { visible: "Hoofdstuk 1, kies een ander deel", timeout: 15000 }
+- extendedWaitUntil: { visible: "Artikel 8", timeout: 15000 }
+- waitForAnimationToEnd
+- tapOn: "Hoofdstuk 1, kies een ander deel"
+- extendedWaitUntil: { visible: "Hoofdstuk 1, dwaling 2", timeout: 15000 }
+- waitForAnimationToEnd
+- takeScreenshot: 17-leerregelmenu
+- tapOn: "Hoofdstuk 1, dwaling 2"
+- extendedWaitUntil: { visible: "Dwaling 2", timeout: 15000 }
+- waitForAnimationToEnd
+- takeScreenshot: 18-dwaling
+- swipe: { start: "1%,50%", end: "90%,50%" }
+- extendedWaitUntil: { visible: "Voorrede", timeout: 15000 }
+- waitForAnimationToEnd
 - swipe: { start: "50%,30%", end: "50%,75%" }
 - tapOn: "Leren"
 - extendedWaitUntil: { visible: "1 van 129 antwoorden gekend", timeout: 15000 }
 - takeScreenshot: 07-leren
 - tapOn: "Bewaard"
 - extendedWaitUntil: { visible: "Vraag 1 niet meer bewaren", timeout: 15000 }
+- assertVisible: "Artikel 1 niet meer bewaren"
 - takeScreenshot: 08-bewaard
 - tapOn: "Zoeken|Search"
 - waitForAnimationToEnd
@@ -77,3 +118,10 @@ appId: host.exp.Exponent
 - extendedWaitUntil: { visible: "Oefen vraag 8", timeout: 15000 }
 - waitForAnimationToEnd
 - takeScreenshot: 11-sprong
+- swipe: { start: "1%,50%", end: "90%,50%" }
+- waitForAnimationToEnd
+- scrollUntilVisible: { element: "Hoofdstuk 3 en 4, artikel 12.*", direction: DOWN, timeout: 60000 }
+- tapOn: "Hoofdstuk 3 en 4, artikel 12.*"
+- extendedWaitUntil: { visible: "Hoofdstuk 3 en 4, kies een ander deel", timeout: 15000 }
+- extendedWaitUntil: { visible: "Artikel 12", timeout: 15000 }
+- takeScreenshot: 19-gevonden-artikel

@@ -31,7 +31,7 @@ export default function Weergave() {
           <Text style={[s.vul, s.label]}>Bijbelverwijzingen tonen</Text>
           <Switch value={staat.verwijzingen} onValueChange={(verwijzingen) => wijzig({ verwijzingen })} accessibilityLabel="Bijbelverwijzingen tonen" trackColor={{ true: kleur.tint }} />
         </View>
-        <Text style={s.voet}>Klassieke tekst van de Heidelbergse Catechismus. Wat je bewaart en leert, blijft op dit toestel. Versie {Constants.expoConfig?.version}.</Text>
+        <Text style={s.voet}>Klassieke tekst van de drie belijdenisgeschriften. Wat je bewaart en leert, blijft op dit toestel. Versie {Constants.expoConfig?.version}.</Text>
       </ScrollView>
     </>
   );
