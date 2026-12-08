@@ -8,7 +8,7 @@ export default function Tabs() {
   return (
     <NativeTabs tintColor={kleur.tint} minimizeBehavior="onScrollDown">
       <Trigger name="(zondagen)">
-        <Trigger.Label>Zondagen</Trigger.Label>
+        <Trigger.Label>Lezen</Trigger.Label>
         <Trigger.Icon sf={{ default: 'book', selected: 'book.fill' }} />
       </Trigger>
       <Trigger name="leren">

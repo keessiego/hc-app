@@ -10,7 +10,8 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import Constants from 'expo-constants';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { GROOTTES, useOpslag } from './src/opslag';
-import { DELEN, TOTAAL_ZONDAGEN, VRAGEN, ZONDAGEN, deelTekst, isErAl, plat, zoek, zonderRefs } from './src/tekst';
+import { BOEKEN, GESCHRIFTEN, STUKKEN, deelStuk, naamVan, zoekStukken } from './src/geschriften';
+import { VRAGEN, ZONDAGEN, deelTekst, plat, zoek, zonderRefs } from './src/tekst';
 
 /* ------------------------------------------------------------------ */
 /* 1. Vormgeving: witkalk, groen en messing                             */
@@ -125,6 +126,20 @@ function VraagRij({ vraag, onPress, rechts, onder }) {
       <Text maxFontSizeMultiplier={1.3} style={[s.rijNummer, { color: c.messing }]}>{vraag.nr}</Text>
       <View style={s.vul}>
         <Text style={[s.rijTekst, { color: c.inkt }]}>{vraag.vraag}</Text>
+        {onder}
+      </View>
+      {rechts}
+    </Pressable>
+  );
+}
+
+function StukRij({ stuk, onder, rechts }) {
+  const { c, lees } = useApp();
+  return (
+    <Pressable onPress={() => lees(stuk.boek, stuk.pagina, stuk.id)} accessibilityRole="button"
+      style={({ pressed }) => [s.rij, { borderBottomColor: c.lijn, backgroundColor: pressed ? c.zacht : 'transparent' }]}>
+      <View style={s.vul}>
+        <Text style={[s.rijTekst, { color: c.inkt }]}>{stuk.plaats}</Text>
         {onder}
       </View>
       {rechts}
@@ -247,22 +262,20 @@ function LaagKop({ terug, midden, rechts }) {
 /* 3. Schermen                                                         */
 /* ------------------------------------------------------------------ */
 
-// Alle zondagen als cijfer, per deel van de catechismus.
-function Raster({ huidig, kies }) {
+// Zondagen of artikelen als cijfers, per groep.
+function Raster({ groepen, huidig, kies }) {
   const { c } = useApp();
-  return DELEN.map((d) => (
-    <View key={d.titel}>
-      <Text accessibilityRole="header" style={[s.rasterKop, { color: c.stil }]}>{d.titel}</Text>
+  return groepen.map((g) => (
+    <View key={g.id}>
+      {g.titel ? <Text accessibilityRole="header" style={[s.rasterKop, { color: c.stil }]}>{g.titel}</Text> : <View style={{ height: 18 }} />}
       <View style={s.raster}>
-        {d.nummers.map((nr) => {
-          const er = isErAl(nr);
-          const aan = nr === huidig;
+        {g.tegels.map((t) => {
+          const aan = t.id === huidig;
           return (
-            <View key={nr} style={s.rasterVak}>
-              <Pressable disabled={!er} onPress={() => kies(nr)} accessibilityRole="button" accessibilityLabel={`Zondag ${nr}`}
-                accessibilityState={{ disabled: !er, selected: aan }}
-                style={({ pressed }) => [s.rasterKnop, { backgroundColor: aan ? c.accent : er ? c.zacht : 'transparent', opacity: pressed ? 0.6 : er ? 1 : 0.4 }]}>
-                <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: LETTER, fontSize: 22, fontWeight: er ? '700' : '400', color: aan ? c.opAccent : c.inkt }}>{nr}</Text>
+            <View key={t.id} style={[s.rasterVak, t.breed && { width: '100%' }]}>
+              <Pressable onPress={() => kies(t)} accessibilityRole="button" accessibilityLabel={t.uitleg} accessibilityState={{ selected: aan }}
+                style={({ pressed }) => [s.rasterKnop, { backgroundColor: aan ? c.accent : c.zacht, opacity: pressed ? 0.6 : 1 }]}>
+                <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: LETTER, fontSize: t.breed ? 19 : 22, fontWeight: '700', color: aan ? c.opAccent : c.inkt }}>{t.label}</Text>
               </Pressable>
             </View>
           );
@@ -272,15 +285,16 @@ function Raster({ huidig, kies }) {
   ));
 }
 
-function ZondagenScherm() {
-  const { c, lees } = useApp();
+function StartScherm() {
+  const { lees } = useApp();
+  const [boek, setBoek] = useState('hc');
   return (
     <ScrollView contentContainerStyle={s.inhoud}>
-      <GroteKop titel="Heidelbergse Catechismus" />
-      <View style={s.marge}><Raster kies={lees} /></View>
-      {ZONDAGEN.length < TOTAAL_ZONDAGEN && (
-        <Text style={[s.voetnoot, { color: c.stil }]}>Dit is een testversie. Zondag {ZONDAGEN.length + 1} t/m {TOTAAL_ZONDAGEN} volgen later.</Text>
-      )}
+      <GroteKop titel={naamVan(boek)} />
+      <View style={s.marge}>
+        <Keuze label="Kies een belijdenisgeschrift" opties={GESCHRIFTEN.map((g) => [g.id, g.kort])} waarde={boek} onKies={setBoek} />
+        <Raster groepen={BOEKEN[boek].groepen} kies={(t) => lees(boek, t.pagina, t.stuk)} />
+      </View>
     </ScrollView>
   );
 }
@@ -336,6 +350,8 @@ function ZoekScherm() {
   const [invoer, setInvoer] = useState('');
   const term = plat(invoer.trim());
   const uitslag = useMemo(() => zoek(invoer), [invoer]);
+  const stukken = useMemo(() => zoekStukken(invoer), [invoer]);
+  const aantal = uitslag.length + stukken.length;
   return (
     <ScrollView contentContainerStyle={s.inhoud} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
       <GroteKop titel="Zoeken" />
@@ -343,13 +359,13 @@ function ZoekScherm() {
         <View style={[s.zoekveld, { backgroundColor: c.zacht }]}>
           <Icoon naam="zoek" kleur={c.stil} maat={20} />
           <TextInput value={invoer} onChangeText={setInvoer} placeholder="Woord, vraag of bijbeltekst" placeholderTextColor={c.stil}
-            accessibilityLabel="Zoek in de catechismus" autoCorrect={false} autoCapitalize="none" returnKeyType="search"
+            accessibilityLabel="Zoek in de belijdenisgeschriften" autoCorrect={false} autoCapitalize="none" returnKeyType="search"
             keyboardAppearance={c.donker ? 'dark' : 'light'} style={[s.zoekInvoer, { color: c.inkt }]} />
           {invoer !== '' && <IconKnop naam="kruis" label="Wis zoekopdracht" kleur={c.stil} onPress={() => setInvoer('')} />}
         </View>
         {!term && (
           <View style={s.voorbeelden}>
-            {['troost', 'wet', 'zondag 3', 'Rom.'].map((w) => (
+            {['troost', 'zondag 3', 'artikel 5', 'Rom.'].map((w) => (
               <Pressable key={w} onPress={() => setInvoer(w)} accessibilityRole="button" accessibilityLabel={`Zoek ${w}`}
                 style={({ pressed }) => [s.voorbeeld, { borderColor: c.lijn, opacity: pressed ? 0.5 : 1 }]}>
                 <Text style={{ color: c.accent, fontSize: 16 }}>{w}</Text>
@@ -359,14 +375,24 @@ function ZoekScherm() {
         )}
         {term !== '' && (
           <Text accessibilityLiveRegion="polite" style={{ color: c.stil, fontSize: 15, marginTop: 16 }}>
-            {uitslag.length === 0 ? `Niets gevonden voor “${invoer.trim()}”. Probeer een korter woord.`
-              : uitslag.length === 1 ? '1 vraag gevonden' : `${uitslag.length} vragen gevonden`}
+            {aantal === 0 ? `Niets gevonden voor “${invoer.trim()}”. Probeer een korter woord.`
+              : `${aantal} keer gevonden`}
           </Text>
         )}
       </View>
+      {uitslag.length > 0 && <Text accessibilityRole="header" style={[s.sectie, { color: c.stil }]}>{GESCHRIFTEN[0].naam} ({uitslag.length})</Text>}
       {uitslag.map((v) => (
-        <VraagRij key={v.nr} vraag={v} onPress={() => lees(v.zondag, v.nr)} onder={<Fragment tekst={zonderRefs(v.antwoord)} term={term} />} />
+        <VraagRij key={v.nr} vraag={v} onPress={() => lees('hc', String(v.zondag), v.nr)} onder={<Fragment tekst={zonderRefs(v.antwoord)} term={term} />} />
       ))}
+      {GESCHRIFTEN.slice(1).map((g) => {
+        const rijen = stukken.filter((x) => x.boek === g.id);
+        return rijen.length > 0 && (
+          <View key={g.id}>
+            <Text accessibilityRole="header" style={[s.sectie, { color: c.stil }]}>{g.naam} ({rijen.length})</Text>
+            {rijen.map((x) => <StukRij key={x.id} stuk={x} onder={<Fragment tekst={`${x.kop ? `${x.kop}. ` : ''}${x.tekst.replace(/\n/g, ' ')}`} term={term} />} />)}
+          </View>
+        );
+      })}
     </ScrollView>
   );
 }
@@ -374,32 +400,59 @@ function ZoekScherm() {
 function BewaardScherm() {
   const { c, staat, lees, wissel, kiesTab } = useApp();
   const lijst = VRAGEN.filter((v) => staat.bewaard.includes(v.nr));
+  const stukken = STUKKEN.filter((x) => staat.bewaard.includes(x.id));
   return (
     <ScrollView contentContainerStyle={s.inhoud}>
       <GroteKop titel="Bewaard" />
-      {lijst.length === 0 ? (
+      {lijst.length + stukken.length === 0 && (
         <View style={s.marge}>
           <Text style={{ color: c.inkt, fontSize: 17, lineHeight: 25, marginBottom: 20 }}>
-            Tik bij een vraag op het lint om die hier terug te vinden.
+            Tik bij een vraag of artikel op het lint om die hier terug te vinden.
           </Text>
-          <Knop stil tekst="Naar de zondagen" onPress={() => kiesTab('zondagen')} />
+          <Knop stil tekst="Ga lezen" onPress={() => kiesTab('lezen')} />
         </View>
-      ) : lijst.map((v) => (
-        <VraagRij key={v.nr} vraag={v} onPress={() => lees(v.zondag, v.nr)}
+      )}
+      {lijst.length > 0 && <Text accessibilityRole="header" style={[s.sectie, { color: c.stil, paddingTop: 0 }]}>{GESCHRIFTEN[0].naam}</Text>}
+      {lijst.map((v) => (
+        <VraagRij key={v.nr} vraag={v} onPress={() => lees('hc', String(v.zondag), v.nr)}
           onder={<Text style={[s.onderregel, { color: c.stil }]}>Zondag {v.zondag}</Text>}
           rechts={<IconKnop naam="bewaar" vol gekozen label={`Vraag ${v.nr} niet meer bewaren`} kleur={c.messing} onPress={() => wissel('bewaard', v.nr)} />} />
       ))}
+      {GESCHRIFTEN.slice(1).map((g) => {
+        const rijen = stukken.filter((x) => x.boek === g.id);
+        return rijen.length > 0 && (
+          <View key={g.id}>
+            <Text accessibilityRole="header" style={[s.sectie, { color: c.stil }]}>{g.naam}</Text>
+            {rijen.map((x) => (
+              <StukRij key={x.id} stuk={x} onder={<Text numberOfLines={2} style={[s.onderregel, { color: c.stil }]}>{x.kop || x.tekst.replace(/\n/g, ' ')}</Text>}
+                rechts={<IconKnop naam="bewaar" vol gekozen label={`${x.plaats} niet meer bewaren`} kleur={c.messing} onPress={() => wissel('bewaard', x.id)} />} />
+            ))}
+          </View>
+        );
+      })}
     </ScrollView>
   );
 }
 
-function ZondagPagina({ zondag, breedte, doel, onRef, onZondag }) {
-  const { c, staat, wissel, oefen } = useApp();
-  const rand = useSafeAreaInsets();
+// Laat een pagina openen bij een bepaald stuk. Geef `meet(id, eerste)` aan onLayout van elk blok.
+function useDoel(doel) {
   const rol = useRef(null);
   const gesprongen = useRef(false);
+  const meet = (id, eerste) => (e) => {
+    if (id !== doel || gesprongen.current) return;
+    gesprongen.current = true;
+    const y = e.nativeEvent.layout.y;
+    // Even wachten tot de hele pagina is opgemaakt.
+    if (!eerste) setTimeout(() => { if (rol.current) rol.current.scrollTo({ y: Math.max(0, y - 4), animated: false }); }, 60);
+  };
+  return { rol, meet };
+}
+
+function ZondagPagina({ pagina: zondag, breedte, doel, onRef, volgende }) {
+  const { c, staat, wissel, oefen } = useApp();
+  const rand = useSafeAreaInsets();
+  const { rol, meet } = useDoel(doel);
   const grootte = GROOTTES[staat.grootte];
-  const volgende = ZONDAGEN.find((z) => z.nr === zondag.nr + 1);
   const deel = (v) => {
     Share.share({ message: deelTekst({ ...v, zondag: zondag.nr }) }).catch(() => {});
   };
@@ -407,18 +460,10 @@ function ZondagPagina({ zondag, breedte, doel, onRef, onZondag }) {
     <ScrollView ref={rol} style={{ width: breedte }} contentContainerStyle={[s.pagina, { paddingBottom: rand.bottom + 40 }]}>
       <Text style={{ color: c.stil, fontSize: 15 }}>{zondag.deel}</Text>
       {zondag.kop && <Text accessibilityRole="header" style={{ color: c.inkt, fontSize: 17, fontWeight: '600', marginTop: 6 }}>{zondag.kop}</Text>}
-      {zondag.vragen.map((v) => {
+      {zondag.vragen.map((v, i) => {
         const bewaard = staat.bewaard.includes(v.nr);
         return (
-          <View key={v.nr} style={s.vraagBlok}
-            onLayout={(e) => {
-              if (v.nr !== doel || gesprongen.current) return;
-              gesprongen.current = true;
-              const y = e.nativeEvent.layout.y;
-              if (v.nr === zondag.vragen[0].nr) return;
-              // Even wachten tot de hele pagina is opgemaakt.
-              setTimeout(() => { if (rol.current) rol.current.scrollTo({ y: Math.max(0, y - 4), animated: false }); }, 60);
-            }}>
+          <View key={v.nr} style={s.vraagBlok} onLayout={meet(v.nr, i === 0)}>
             <Text style={{ color: c.messing, fontFamily: LETTER, fontSize: 17, fontWeight: '700' }}>Vraag {v.nr}</Text>
             <MetRefs tekst={v.vraagMetRefs} vraag={v} grootte={grootte} onRef={onRef} accessibilityRole="header"
               stijl={{ fontFamily: LETTER, fontWeight: '700', fontSize: grootte + 3, lineHeight: Math.round((grootte + 3) * 1.35), color: c.inkt, marginTop: 4, marginBottom: 12 }} />
@@ -437,49 +482,107 @@ function ZondagPagina({ zondag, breedte, doel, onRef, onZondag }) {
           </View>
         );
       })}
-      {volgende && <View style={{ marginTop: 36 }}><Knop stil tekst={`Naar zondag ${volgende.nr}`} onPress={() => onZondag(volgende.nr)} /></View>}
+      {volgende}
     </ScrollView>
   );
 }
 
-function LeesScherm({ zondag, vraag, terug }) {
+function Alineas({ tekst }) {
+  const { c, staat } = useApp();
+  const grootte = GROOTTES[staat.grootte];
+  return tekst.split('\n').map((alinea, i) => (
+    <Text key={i} style={{ fontFamily: LETTER, fontSize: grootte, lineHeight: Math.round(grootte * 1.58), color: c.inkt, marginTop: i ? 12 : 0 }}>{alinea}</Text>
+  ));
+}
+
+function Stuk({ stuk, onLayout }) {
+  const { c, staat, wissel } = useApp();
+  const bewaard = staat.bewaard.includes(stuk.id);
+  return (
+    <View style={s.vraagBlok} onLayout={onLayout}>
+      {stuk.label && <Text accessibilityRole="header" style={{ color: c.messing, fontFamily: LETTER, fontSize: 17, fontWeight: '700', marginBottom: 6 }}>{stuk.label}</Text>}
+      <Alineas tekst={stuk.tekst} />
+      <View style={[s.acties, { justifyContent: 'flex-end', marginTop: 6 }]}>
+        <IconKnop naam="deel" label={`Deel ${stuk.plaats}`} onPress={() => { Share.share({ message: deelStuk(stuk) }).catch(() => {}); }} />
+        <IconKnop naam="bewaar" vol={bewaard} gekozen={bewaard} kleur={bewaard ? c.messing : c.accent}
+          label={bewaard ? `${stuk.plaats} niet meer bewaren` : `Bewaar ${stuk.plaats}`} onPress={() => wissel('bewaard', stuk.id)} />
+      </View>
+    </View>
+  );
+}
+
+// Een artikel van de geloofsbelijdenis of een hoofdstuk van de leerregels.
+function ArtikelPagina({ pagina, breedte, doel, volgende }) {
+  const { c } = useApp();
+  const rand = useSafeAreaInsets();
+  const { rol, meet } = useDoel(doel);
+  const kop = { fontFamily: LETTER, color: c.inkt, fontSize: 24, lineHeight: 32, fontWeight: '700', marginTop: 6 };
+  const dwalingen = pagina.dwalingen || [];
+  return (
+    <ScrollView ref={rol} style={{ width: breedte }} contentContainerStyle={[s.pagina, { paddingBottom: rand.bottom + 40 }]}>
+      <Text style={{ color: c.stil, fontSize: 15 }}>{naamVan(pagina.stukken[0].boek)}</Text>
+      {pagina.kop && <Text accessibilityRole="header" style={kop}>{pagina.kop}</Text>}
+      {pagina.stukken.map((x, i) => <Stuk key={x.id} stuk={x} onLayout={meet(x.id, i === 0)} />)}
+      {dwalingen.length > 0 && (
+        <View style={{ marginTop: 32, paddingTop: 20, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.lijn }}>
+          <Text accessibilityRole="header" style={[kop, { marginBottom: 12 }]}>{pagina.verwerpingKop}</Text>
+          <Alineas tekst={pagina.verwerping} />
+        </View>
+      )}
+      {dwalingen.map((x) => <Stuk key={x.id} stuk={x} onLayout={meet(x.id, false)} />)}
+      {volgende}
+    </ScrollView>
+  );
+}
+
+function LeesScherm({ boek, pagina, stuk, terug }) {
   const { c, openRef, openSprong } = useApp();
   const { width } = useWindowDimensions();
-  const start = Math.max(0, ZONDAGEN.findIndex((z) => z.nr === zondag));
+  const { paginas, ander } = BOEKEN[boek];
+  const Pagina = boek === 'hc' ? ZondagPagina : ArtikelPagina;
+  const start = Math.max(0, paginas.findIndex((p) => p.id === pagina));
   const [plek, setPlek] = useState(start);
+  const [doel, setDoel] = useState({ pagina: paginas[start].id, stuk, keer: 0 });
   const plekRef = useRef(start);
   const lijst = useRef(null);
   const meld = useCallback((i) => {
-    const n = Math.min(ZONDAGEN.length - 1, Math.max(0, i));
+    const n = Math.min(paginas.length - 1, Math.max(0, i));
     plekRef.current = n;
     setPlek(n);
-  }, []);
-  // Houd dezelfde zondag in beeld als het toestel draait.
+  }, [paginas]);
+  // Houd dezelfde pagina in beeld als het toestel draait.
   useEffect(() => {
     if (lijst.current) lijst.current.scrollToOffset({ offset: plekRef.current * width, animated: false });
   }, [width]);
-  const ga = (nr) => {
-    const i = ZONDAGEN.findIndex((z) => z.nr === nr);
+  const ga = (t) => {
+    const i = paginas.findIndex((p) => p.id === t.pagina);
     if (i < 0 || !lijst.current) return;
+    // Een nieuwe `keer` bouwt de pagina opnieuw op, zodat ze bij het gekozen artikel opent.
+    if (t.stuk) setDoel((d) => ({ pagina: t.pagina, stuk: t.stuk, keer: d.keer + 1 }));
     lijst.current.scrollToOffset({ offset: i * width, animated: Math.abs(i - plekRef.current) === 1 });
     meld(i);
   };
-  const huidig = ZONDAGEN[plek];
+  const huidig = paginas[plek];
   return (
     <View style={s.vul}>
       <LaagKop terug={terug} rechts={<LetterKnop />} midden={
-        <Pressable onPress={() => openSprong(huidig.nr, ga)} accessibilityRole="button" accessibilityLabel={`Zondag ${huidig.nr}, kies een andere zondag`}
+        <Pressable onPress={() => openSprong(boek, huidig.id, ga)} accessibilityRole="button" accessibilityLabel={`${huidig.titel}, ${ander}`}
           style={({ pressed }) => [s.kopKnop, { opacity: pressed ? 0.5 : 1 }]}>
-          <Text maxFontSizeMultiplier={1.2} style={[s.kopTekst, { color: c.inkt }]}>Zondag {huidig.nr}</Text>
+          <Text maxFontSizeMultiplier={1.2} style={[s.kopTekst, { color: c.inkt }]}>{huidig.titel}</Text>
           <Icoon naam="omlaag" kleur={c.stil} maat={18} />
         </Pressable>} />
-      <FlatList ref={lijst} data={ZONDAGEN} horizontal pagingEnabled showsHorizontalScrollIndicator={false}
-        style={s.vul} keyExtractor={(z) => String(z.nr)} initialScrollIndex={start} initialNumToRender={1} windowSize={3}
+      <FlatList ref={lijst} data={paginas} extraData={doel} horizontal pagingEnabled showsHorizontalScrollIndicator={false}
+        style={s.vul} keyExtractor={(p) => p.id} initialScrollIndex={start} initialNumToRender={1} windowSize={3}
         getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
         onMomentumScrollEnd={(e) => meld(Math.round(e.nativeEvent.contentOffset.x / width))}
-        renderItem={({ item }) => (
-          <ZondagPagina zondag={item} breedte={width} doel={item.nr === zondag ? vraag : undefined} onRef={openRef} onZondag={ga} />
-        )} />
+        renderItem={({ item, index }) => {
+          const raak = item.id === doel.pagina;
+          const na = paginas[index + 1];
+          return (
+            <Pagina key={raak ? doel.keer : 'vast'} pagina={item} breedte={width} doel={raak ? doel.stuk : undefined} onRef={openRef}
+              volgende={na && <View style={{ marginTop: 36 }}><Knop stil tekst={`Naar ${na.titel.toLowerCase()}`} onPress={() => ga({ pagina: na.id })} /></View>} />
+          );
+        }} />
     </View>
   );
 }
@@ -583,7 +686,7 @@ function WeergavePaneel() {
           trackColor={{ false: c.lijn, true: c.donker ? '#4F8577' : c.accent }} />
       </View>
       <Text style={{ color: c.stil, fontSize: 15, lineHeight: 22, marginTop: 20 }}>
-        Klassieke tekst van de Heidelbergse Catechismus. Wat je bewaart en leert, blijft op dit toestel. Versie {Constants.expoConfig?.version}.
+        Klassieke tekst van de drie belijdenisgeschriften. Wat je bewaart en leert, blijft op dit toestel. Versie {Constants.expoConfig?.version}.
       </Text>
     </View>
   );
@@ -594,7 +697,7 @@ function WeergavePaneel() {
 /* ------------------------------------------------------------------ */
 
 const TABS = [
-  ['zondagen', 'Zondagen', 'boek', ZondagenScherm],
+  ['lezen', 'Lezen', 'boek', StartScherm],
   ['leren', 'Leren', 'leren', LerenScherm],
   ['zoeken', 'Zoeken', 'zoek', ZoekScherm],
   ['bewaard', 'Bewaard', 'bewaar', BewaardScherm],
@@ -604,7 +707,7 @@ function Hoofd() {
   const { staat, klaar, wijzig, wissel } = useOpslag();
   const systeem = useColorScheme();
   const rand = useSafeAreaInsets();
-  const [tab, setTab] = useState('zondagen');
+  const [tab, setTab] = useState('lezen');
   const [lagen, setLagen] = useState([]);
   const [paneel, setPaneel] = useState(null);
   const [stilstand, setStilstand] = useState(false);
@@ -626,7 +729,7 @@ function Hoofd() {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (paneel) { if (paneelSluit.current) paneelSluit.current(); return true; }
       if (lagen.length) { if (laagSluit.current) laagSluit.current(); return true; }
-      if (tab !== 'zondagen') { setTab('zondagen'); return true; }
+      if (tab !== 'lezen') { setTab('lezen'); return true; }
       return false;
     });
     return () => sub.remove();
@@ -644,10 +747,10 @@ function Hoofd() {
   const app = useMemo(() => ({
     c, staat, wijzig, wissel, stilstand,
     kiesTab: setTab,
-    lees: (zondag, vraag) => open('lezen', { zondag, vraag }),
+    lees: (boek, pagina, stuk) => open('lezen', { boek, pagina, stuk }),
     oefen: (vraag) => open('oefenen', { vraag }),
     openRef: (vraag, letter) => setPaneel({ soort: 'ref', vraag, letter }),
-    openSprong: (huidig, ga) => setPaneel({ soort: 'sprong', huidig, ga }),
+    openSprong: (boek, huidig, ga) => setPaneel({ soort: 'sprong', boek, huidig, ga }),
     openWeergave: () => setPaneel({ soort: 'weergave' }),
   }), [c, staat, wijzig, wissel, stilstand, open]);
 
@@ -680,16 +783,16 @@ function Hoofd() {
         {lagen.map((l) => (
           <Laag key={l.id} onWeg={weg} sluitRef={laagSluit}>
             {(terug) => (l.naam === 'lezen'
-              ? <LeesScherm zondag={l.zondag} vraag={l.vraag} terug={terug} />
+              ? <LeesScherm boek={l.boek} pagina={l.pagina} stuk={l.stuk} terug={terug} />
               : <OefenScherm vraag={l.vraag} terug={terug} />)}
           </Laag>
         ))}
 
         {paneel && (
           <Paneel onSluit={sluitPaneel} sluitRef={paneelSluit}
-            titel={paneel.soort === 'ref' ? `Bijbelteksten bij vraag ${paneel.vraag.nr}` : paneel.soort === 'sprong' ? 'Kies een zondag' : 'Weergave'}>
+            titel={paneel.soort === 'ref' ? `Bijbelteksten bij vraag ${paneel.vraag.nr}` : paneel.soort === 'sprong' ? naamVan(paneel.boek) : 'Weergave'}>
             {(sluit) => (paneel.soort === 'ref' ? <RefPaneel vraag={paneel.vraag} letter={paneel.letter} />
-              : paneel.soort === 'sprong' ? <Raster huidig={paneel.huidig} kies={(nr) => { paneel.ga(nr); sluit(); }} />
+              : paneel.soort === 'sprong' ? <Raster groepen={BOEKEN[paneel.boek].groepen} huidig={paneel.huidig} kies={(t) => { paneel.ga(t); sluit(); }} />
                 : <WeergavePaneel />)}
           </Paneel>
         )}
